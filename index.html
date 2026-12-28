@@ -11,8 +11,8 @@
   <style>
     body {
       font-family: 'Prompt', sans-serif;
-      background-color: #0b1220;
-      color: #f1f5f9;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
     .font-chord {
       font-family: 'JetBrains Mono', monospace;
@@ -22,49 +22,49 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Header -->
-  <header class="bg-[#111c32]/90 backdrop-blur border-b border-slate-800 sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-      <button onclick="showPage('list')" class="flex items-center gap-2.5 text-left group">
-        <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-[#0b1220] font-bold text-lg shadow-lg shadow-amber-500/20">
+  <header class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
+      <button onclick="showPage('list')" class="flex items-center gap-3 text-left group">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-semibold text-lg shadow-sm">
           ♪
         </div>
         <div>
-          <h1 class="text-lg font-semibold text-white group-hover:text-amber-400 transition leading-tight">Nana Play Music</h1>
-          <p class="text-[11px] text-slate-400">Chord &amp; Piano Sheet Library</p>
+          <h1 class="text-base sm:text-lg font-semibold text-slate-900 group-hover:text-blue-600 transition leading-tight">Nana Play Music</h1>
+          <p class="text-[11px] text-slate-500">Chord &amp; Piano Sheet Library</p>
         </div>
       </button>
-      <button onclick="openUploadPage()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0b1220] font-semibold text-sm transition flex items-center gap-1.5 shadow-lg shadow-amber-500/20">
+      <button onclick="openUploadPage()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition flex items-center gap-1.5 shadow-sm">
         <span>+ Upload เพลง</span>
       </button>
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
 
     <!-- ==================== 1. หน้ารายการเพลง ==================== -->
     <section id="listPage" class="space-y-5">
       <!-- Search & Filters -->
-      <div class="bg-[#111c32] border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
         <div class="relative">
           <input id="searchInput" type="text" oninput="applyFilters(true)"
             placeholder="ค้นหาจากชื่อเพลง หรือ ชื่อศิลปิน..."
-            class="w-full bg-[#0b1220] border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500" />
+            class="w-full bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 focus:outline-none rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 transition" />
         </div>
 
         <!-- Filters in one row on desktop -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <select id="filterArtistType" onchange="applyFilters(true)" class="bg-[#0b1220] border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+          <select id="filterArtistType" onchange="applyFilters(true)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 focus:bg-white focus:border-blue-500 focus:outline-none transition">
             <option value="">ประเภทศิลปิน: ทั้งหมด</option>
             <option value="ศิลปินชาย">ศิลปินชาย</option>
             <option value="ศิลปินหญิง">ศิลปินหญิง</option>
           </select>
-          <select id="filterSongType" onchange="applyFilters(true)" class="bg-[#0b1220] border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+          <select id="filterSongType" onchange="applyFilters(true)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 focus:bg-white focus:border-blue-500 focus:outline-none transition">
             <option value="">ประเภทเพลง: ทั้งหมด</option>
             <option value="เพลงไทย">เพลงไทย</option>
             <option value="เพลงสากล">เพลงสากล</option>
             <option value="เพลงจีน">เพลงจีน</option>
           </select>
-          <select id="filterChordType" onchange="applyFilters(true)" class="bg-[#0b1220] border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+          <select id="filterChordType" onchange="applyFilters(true)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-700 focus:bg-white focus:border-blue-500 focus:outline-none transition">
             <option value="">ประเภทคอร์ด/โน้ต: ทั้งหมด</option>
             <option value="Chord Guitar">Chord Guitar</option>
             <option value="Piano Sheet">Piano Sheet</option>
@@ -73,11 +73,11 @@
       </div>
 
       <!-- Result count & Per page -->
-      <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-400">
+      <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500 px-1">
         <div id="resultCount">แสดง 0 เพลง</div>
         <div class="flex items-center gap-2">
           <span>แสดงหน้าละ</span>
-          <select id="perPageSelect" onchange="changePerPage()" class="bg-[#111c32] border border-slate-700 rounded-lg px-2.5 py-1 text-slate-200 text-sm focus:border-amber-500 focus:outline-none">
+          <select id="perPageSelect" onchange="changePerPage()" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-slate-700 text-sm focus:border-blue-500 focus:outline-none">
             <option value="20" selected>20</option>
             <option value="50">50</option>
           </select>
@@ -86,18 +86,18 @@
       </div>
 
       <!-- Song List -->
-      <div id="songList" class="space-y-2.5"></div>
+      <div id="songList" class="space-y-2"></div>
 
       <!-- Pagination Controls -->
-      <div id="pagination" class="flex items-center justify-center gap-2 pt-4"></div>
+      <div id="pagination" class="flex items-center justify-center gap-1.5 pt-4"></div>
     </section>
 
     <!-- ==================== 2. หน้า Upload / แก้ไขเพลง ==================== -->
     <section id="uploadPage" class="hidden max-w-3xl mx-auto">
-      <div class="bg-[#111c32] border border-slate-800 rounded-2xl p-6 space-y-5">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
-          <h2 id="uploadTitle" class="text-xl font-semibold text-white">Upload เพลงใหม่</h2>
-          <button onclick="showPage('list')" class="text-sm text-slate-400 hover:text-white transition">← กลับหน้ารายการ</button>
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <h2 id="uploadTitle" class="text-xl font-semibold text-slate-900">Upload เพลงใหม่</h2>
+          <button onclick="showPage('list')" class="text-sm text-slate-500 hover:text-slate-900 transition">← กลับหน้ารายการ</button>
         </div>
 
         <form id="songForm" onsubmit="saveSong(event)" class="space-y-4">
@@ -105,38 +105,38 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm text-slate-300 mb-1">ชื่อเพลง <span class="text-red-400">*</span></label>
-              <input id="titleInput" required type="text" placeholder="เช่น ความลับ" class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none" />
+              <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อเพลง <span class="text-red-500">*</span></label>
+              <input id="titleInput" required type="text" placeholder="เช่น ความลับ" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
             </div>
             <div>
-              <label class="block text-sm text-slate-300 mb-1">ชื่อศิลปิน <span class="text-red-400">*</span></label>
-              <input id="artistInput" required type="text" placeholder="เช่น Pause" class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none" />
+              <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อศิลปิน <span class="text-red-500">*</span></label>
+              <input id="artistInput" required type="text" placeholder="เช่น Pause" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none transition" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-sm text-slate-300 mb-1">คีย์เพลง <span class="text-red-400">*</span></label>
-              <select id="keyInput" required class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"></select>
+              <label class="block text-sm font-medium text-slate-700 mb-1">คีย์เพลง <span class="text-red-500">*</span></label>
+              <select id="keyInput" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none transition"></select>
             </div>
             <div>
-              <label class="block text-sm text-slate-300 mb-1">Transpose Key <span class="text-red-400">*</span></label>
-              <select id="transposeInput" required class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"></select>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Transpose Key <span class="text-red-500">*</span></label>
+              <select id="transposeInput" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none transition"></select>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="block text-sm text-slate-300 mb-1">ประเภทศิลปิน <span class="text-red-400">*</span></label>
-              <select id="artistTypeInput" required class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+              <label class="block text-sm font-medium text-slate-700 mb-1">ประเภทศิลปิน <span class="text-red-500">*</span></label>
+              <select id="artistTypeInput" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none transition">
                 <option value="">เลือก...</option>
                 <option value="ศิลปินชาย">ศิลปินชาย</option>
                 <option value="ศิลปินหญิง">ศิลปินหญิง</option>
               </select>
             </div>
             <div>
-              <label class="block text-sm text-slate-300 mb-1">ประเภทเพลง <span class="text-red-400">*</span></label>
-              <select id="songTypeInput" required class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+              <label class="block text-sm font-medium text-slate-700 mb-1">ประเภทเพลง <span class="text-red-500">*</span></label>
+              <select id="songTypeInput" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none transition">
                 <option value="">เลือก...</option>
                 <option value="เพลงไทย">เพลงไทย</option>
                 <option value="เพลงสากล">เพลงสากล</option>
@@ -144,8 +144,8 @@
               </select>
             </div>
             <div>
-              <label class="block text-sm text-slate-300 mb-1">ประเภทคอร์ด/โน้ต <span class="text-red-400">*</span></label>
-              <select id="chordTypeInput" required class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+              <label class="block text-sm font-medium text-slate-700 mb-1">ประเภทคอร์ด/โน้ต <span class="text-red-500">*</span></label>
+              <select id="chordTypeInput" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none transition">
                 <option value="">เลือก...</option>
                 <option value="Chord Guitar">Chord Guitar</option>
                 <option value="Piano Sheet">Piano Sheet</option>
@@ -155,42 +155,42 @@
 
           <!-- Content Type Toggle -->
           <div class="pt-2">
-            <label class="block text-sm text-slate-300 mb-2">วิธีใส่คอร์ดเพลง</label>
-            <div class="flex gap-2 mb-3">
-              <button type="button" id="modeTextBtn" onclick="setContentMode('text')" class="px-4 py-2 rounded-xl text-sm font-medium bg-amber-500 text-[#0b1220]">พิมพ์คอร์ด</button>
-              <button type="button" id="modeImageBtn" onclick="setContentMode('image')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Upload รูป (ไม่เกิน 10 รูป)</button>
+            <label class="block text-sm font-medium text-slate-700 mb-2">วิธีใส่คอร์ดเพลง</label>
+            <div class="inline-flex p-1 bg-slate-100 rounded-xl mb-3 gap-1">
+              <button type="button" id="modeTextBtn" onclick="setContentMode('text')" class="px-4 py-1.5 rounded-lg text-sm font-medium bg-white text-slate-900 shadow-sm transition">พิมพ์คอร์ด</button>
+              <button type="button" id="modeImageBtn" onclick="setContentMode('image')" class="px-4 py-1.5 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-900 transition">Upload รูป (ไม่เกิน 10 รูป)</button>
             </div>
 
             <!-- Text Mode -->
             <div id="textModeArea" class="space-y-2">
-              <div class="flex flex-wrap items-center gap-2 bg-[#0b1220] border border-slate-700 rounded-xl p-2 text-xs">
-                <span class="text-slate-400 px-1">ขนาด Font:</span>
-                <button type="button" onclick="adjustEditorFont(-2)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">A-</button>
-                <span id="editorFontSizeLabel" class="text-amber-400 font-semibold w-10 text-center">15px</span>
-                <button type="button" onclick="adjustEditorFont(2)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">A+</button>
-                <div class="h-4 w-px bg-slate-700 mx-1"></div>
-                <button type="button" onclick="setEditorAlign('left')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">ชิดซ้าย</button>
-                <button type="button" onclick="setEditorAlign('center')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">กึ่งกลาง</button>
+              <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs">
+                <span class="text-slate-500 px-1">ขนาด Font:</span>
+                <button type="button" onclick="adjustEditorFont(-2)" class="px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-100 text-slate-700">A-</button>
+                <span id="editorFontSizeLabel" class="text-blue-600 font-semibold w-10 text-center">15px</span>
+                <button type="button" onclick="adjustEditorFont(2)" class="px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-100 text-slate-700">A+</button>
+                <div class="h-4 w-px bg-slate-200 mx-1"></div>
+                <button type="button" onclick="setEditorAlign('left')" class="px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-100 text-slate-700">ชิดซ้าย</button>
+                <button type="button" onclick="setEditorAlign('center')" class="px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-100 text-slate-700">กึ่งกลาง</button>
               </div>
               <textarea id="chordTextInput" rows="10" style="font-size: 15px; text-align: left;"
                 placeholder="วางหรือพิมพ์เนื้อเพลงและคอร์ดที่นี่..."
-                class="w-full font-chord bg-[#0b1220] border border-slate-700 rounded-xl p-4 text-slate-100 focus:border-amber-500 focus:outline-none leading-relaxed"></textarea>
+                class="w-full font-chord bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none leading-relaxed transition"></textarea>
             </div>
 
             <!-- Image Mode -->
             <div id="imageModeArea" class="hidden space-y-3">
-              <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-amber-500 rounded-xl p-6 cursor-pointer bg-[#0b1220] transition">
-                <span class="text-sm text-slate-300 font-medium">กดเพื่อเลือกรูปคอร์ด/โน้ต</span>
-                <span class="text-xs text-slate-500 mt-1">อัปโหลดได้สูงสุด 10 รูปต่อเพลง</span>
+              <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-6 cursor-pointer bg-slate-50 hover:bg-blue-50/30 transition">
+                <span class="text-sm text-slate-700 font-medium">กดเพื่อเลือกรูปคอร์ด/โน้ต</span>
+                <span class="text-xs text-slate-400 mt-1">อัปโหลดได้สูงสุด 10 รูปต่อเพลง</span>
                 <input id="imageInput" type="file" accept="image/*" multiple onchange="handleImageUpload(event)" class="hidden" />
               </label>
               <div id="imagePreviewGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
             </div>
           </div>
 
-          <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
-            <button type="button" onclick="showPage('list')" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">ยกเลิก</button>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0b1220] text-sm font-semibold transition">บันทึกเพลง</button>
+          <div class="flex justify-end gap-2.5 pt-4 border-t border-slate-100">
+            <button type="button" onclick="showPage('list')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">ยกเลิก</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition shadow-sm">บันทึกเพลง</button>
           </div>
         </form>
       </div>
@@ -198,28 +198,28 @@
 
     <!-- ==================== 3. หน้าดูเพลง ==================== -->
     <section id="viewPage" class="hidden space-y-4">
-      <div class="bg-[#111c32] border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 id="viewTitle" class="text-2xl font-bold text-white">ชื่อเพลง</h2>
-          <p id="viewArtist" class="text-amber-400 font-medium mt-0.5">ศิลปิน</p>
-          <div id="viewMeta" class="flex flex-wrap gap-2 mt-2.5 text-xs"></div>
+          <h2 id="viewTitle" class="text-2xl font-semibold text-slate-900">ชื่อเพลง</h2>
+          <p id="viewArtist" class="text-blue-600 font-medium mt-0.5">ศิลปิน</p>
+          <div id="viewMeta" class="flex flex-wrap gap-2 mt-3 text-xs"></div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="showPage('list')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">← Back</button>
-          <button onclick="openEditFromView()" class="px-4 py-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 hover:bg-amber-500 hover:text-[#0b1220] text-sm font-medium transition">แก้ไข</button>
-          <button onclick="openDeleteModal()" class="px-4 py-2 rounded-xl bg-red-600/20 text-red-400 border border-red-500/40 hover:bg-red-600 hover:text-white text-sm font-medium transition">ลบเพลง</button>
+          <button onclick="showPage('list')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">← Back</button>
+          <button onclick="openEditFromView()" class="px-4 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 text-sm font-medium transition">แก้ไข</button>
+          <button onclick="openDeleteModal()" class="px-4 py-2 rounded-xl bg-red-50 text-red-600 border border-red-200 hover:bg-red-600 hover:text-white text-sm font-medium transition">ลบเพลง</button>
         </div>
       </div>
 
       <!-- Chord / Sheet Display -->
-      <div class="bg-[#111c32] border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div id="viewFontControls" class="flex items-center justify-end gap-2 text-xs">
-          <span class="text-slate-400">ขนาดตัวอักษร:</span>
-          <button onclick="adjustViewFont(-2)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">A-</button>
-          <span id="viewFontSizeLabel" class="text-amber-400 font-semibold w-10 text-center">16px</span>
-          <button onclick="adjustViewFont(2)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">A+</button>
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+        <div id="viewFontControls" class="flex items-center justify-end gap-2 text-xs pb-3 border-b border-slate-100">
+          <span class="text-slate-500">ขนาดตัวอักษร:</span>
+          <button onclick="adjustViewFont(-2)" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700">A-</button>
+          <span id="viewFontSizeLabel" class="text-blue-600 font-semibold w-10 text-center">16px</span>
+          <button onclick="adjustViewFont(2)" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700">A+</button>
         </div>
-        <pre id="viewChordText" class="font-chord whitespace-pre-wrap text-slate-100 leading-relaxed overflow-x-auto" style="font-size: 16px;"></pre>
+        <pre id="viewChordText" class="font-chord whitespace-pre-wrap text-slate-800 leading-relaxed overflow-x-auto" style="font-size: 16px;"></pre>
         <div id="viewImages" class="grid grid-cols-1 gap-4"></div>
       </div>
     </section>
@@ -227,18 +227,18 @@
   </main>
 
   <!-- ==================== Pop-up ยืนยันการลบเพลง ==================== -->
-  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="bg-[#111c32] border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
-      <h3 class="text-lg font-semibold text-white mb-2">ยืนยันการลบเพลง</h3>
-      <p class="text-sm text-slate-300 mb-6">
-        ต้องการลบเพลง <span id="deleteSongName" class="text-amber-400 font-medium"></span> จริงหรือไม่?<br />
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-sm w-full p-6 shadow-xl text-center">
+      <h3 class="text-lg font-semibold text-slate-900 mb-2">ยืนยันการลบเพลง</h3>
+      <p class="text-sm text-slate-600 mb-6">
+        ต้องการลบเพลง <span id="deleteSongName" class="text-slate-900 font-semibold"></span> จริงหรือไม่?<br />
         <span class="text-xs text-slate-400">(หากกดลบแล้วจะไม่สามารถกู้คืนได้)</span>
       </p>
-      <div class="flex gap-3 justify-center">
-        <button onclick="cancelDelete()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium transition">
+      <div class="flex gap-2.5 justify-center">
+        <button onclick="cancelDelete()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
           ยกเลิก
         </button>
-        <button onclick="confirmDelete()" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-medium transition">
+        <button onclick="confirmDelete()" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition">
           ลบ
         </button>
       </div>
@@ -359,23 +359,23 @@
       countEl.textContent = `พบทั้งหมด ${total} เพลง`;
 
       if (pageItems.length === 0) {
-        listEl.innerHTML = `<div class="bg-[#111c32] border border-slate-800 rounded-2xl p-10 text-center text-slate-400">ไม่พบเพลงที่ตรงกับเงื่อนไขการค้นหา</div>`;
+        listEl.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-400 text-sm">ไม่พบเพลงที่ตรงกับเงื่อนไขการค้นหา</div>`;
         pagEl.innerHTML = '';
         return;
       }
 
       listEl.innerHTML = pageItems.map(s => `
-        <div class="bg-[#111c32] hover:bg-[#16233d] border border-slate-800 rounded-xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 transition">
+        <div class="bg-white hover:border-blue-300 border border-slate-200 rounded-xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 transition shadow-xs">
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-              <h3 class="font-semibold text-white truncate">${escapeHtml(s.title)}</h3>
-              <span class="text-xs px-2 py-0.5 rounded-full ${s.chordType === 'Piano Sheet' ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">${s.chordType}</span>
+              <h3 class="font-medium text-slate-900 truncate">${escapeHtml(s.title)}</h3>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full ${s.chordType === 'Piano Sheet' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-blue-50 text-blue-700 border border-blue-200'}">${s.chordType}</span>
             </div>
-            <p class="text-sm text-slate-400 mt-0.5">${escapeHtml(s.artist)} • Key: ${s.key} • ${s.songType}</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${escapeHtml(s.artist)} • Key: ${s.key} • ${s.songType}</p>
           </div>
           <div class="flex items-center gap-2">
-            <button onclick="openSongInNewWindow('${s.id}')" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#0b1220] text-xs font-semibold transition">ดูคอร์ด</button>
-            <button onclick="openEditPage('${s.id}')" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">แก้ไข</button>
+            <button onclick="openSongInNewWindow('${s.id}')" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium transition">ดูคอร์ด</button>
+            <button onclick="openEditPage('${s.id}')" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">แก้ไข</button>
           </div>
         </div>
       `).join('');
@@ -383,7 +383,7 @@
       pagEl.innerHTML = '';
       if (totalPages > 1) {
         for (let i = 1; i <= totalPages; i++) {
-          pagEl.innerHTML += `<button onclick="goToPage(${i})" class="w-9 h-9 rounded-lg text-sm font-medium transition ${i === currentPage ? 'bg-amber-500 text-[#0b1220]' : 'bg-[#111c32] border border-slate-700 text-slate-300 hover:bg-slate-800'}">${i}</button>`;
+          pagEl.innerHTML += `<button onclick="goToPage(${i})" class="w-9 h-9 rounded-lg text-sm font-medium transition ${i === currentPage ? 'bg-blue-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">${i}</button>`;
         }
       }
     }
@@ -410,11 +410,11 @@
       document.getElementById('viewTitle').textContent = song.title;
       document.getElementById('viewArtist').textContent = song.artist;
       document.getElementById('viewMeta').innerHTML = `
-        <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200">Key: ${song.key}</span>
-        <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200">Transpose: ${song.transpose}</span>
-        <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200">${song.artistType}</span>
-        <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200">${song.songType}</span>
-        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">${song.chordType}</span>
+        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">Key: ${song.key}</span>
+        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Transpose: ${song.transpose}</span>
+        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${song.artistType}</span>
+        <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">${song.songType}</span>
+        <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">${song.chordType}</span>
       `;
 
       const textEl = document.getElementById('viewChordText');
@@ -425,7 +425,7 @@
         fontCtrl.classList.add('hidden');
         textEl.classList.add('hidden');
         imgEl.classList.remove('hidden');
-        imgEl.innerHTML = song.images.map(src => `<img src="${src}" class="w-full rounded-xl border border-slate-700" alt="Chord sheet" />`).join('');
+        imgEl.innerHTML = song.images.map(src => `<img src="${src}" class="w-full rounded-xl border border-slate-200" alt="Chord sheet" />`).join('');
       } else {
         fontCtrl.classList.remove('hidden');
         textEl.classList.remove('hidden');
@@ -496,13 +496,13 @@
       const imgArea = document.getElementById('imageModeArea');
 
       if (mode === 'text') {
-        textBtn.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-amber-500 text-[#0b1220]';
-        imgBtn.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+        textBtn.className = 'px-4 py-1.5 rounded-lg text-sm font-medium bg-white text-slate-900 shadow-sm transition';
+        imgBtn.className = 'px-4 py-1.5 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-900 transition';
         textArea.classList.remove('hidden');
         imgArea.classList.add('hidden');
       } else {
-        imgBtn.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-amber-500 text-[#0b1220]';
-        textBtn.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+        imgBtn.className = 'px-4 py-1.5 rounded-lg text-sm font-medium bg-white text-slate-900 shadow-sm transition';
+        textBtn.className = 'px-4 py-1.5 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-900 transition';
         imgArea.classList.remove('hidden');
         textArea.classList.add('hidden');
       }
@@ -541,8 +541,8 @@
       const grid = document.getElementById('imagePreviewGrid');
       grid.innerHTML = uploadedImages.map((src, i) => `
         <div class="relative group">
-          <img src="${src}" class="w-full h-24 object-cover rounded-lg border border-slate-700" />
-          <button type="button" onclick="removeImage(${i})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold">×</button>
+          <img src="${src}" class="w-full h-24 object-cover rounded-lg border border-slate-200" />
+          <button type="button" onclick="removeImage(${i})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold shadow-sm">×</button>
         </div>
       `).join('');
     }
@@ -575,7 +575,6 @@
         const idx = songs.findIndex(s => s.id === editId);
         if (idx !== -1) songs[idx] = songData;
       } else {
-        // บันทึกแล้วไปอยู่บนสุดของหน้ารายการเพลง
         songs.unshift(songData);
       }
 
