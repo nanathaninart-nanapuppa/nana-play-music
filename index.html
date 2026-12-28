@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nana Play Music</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -30,7 +31,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-semibold text-slate-900 group-hover:text-blue-600 transition leading-tight">Nana Play Music</h1>
-          <p class="text-[11px] text-slate-500">Chord &amp; Piano Sheet Library</p>
+          <p class="text-[11px] text-slate-500">Cloud Sync • Chord &amp; Piano Sheet</p>
         </div>
       </button>
       <button onclick="openUploadPage()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition flex items-center gap-1.5 shadow-sm">
@@ -40,6 +41,9 @@
   </header>
 
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- Status Banner (Loading / Error) -->
+    <div id="statusBanner" class="hidden mb-4 px-4 py-3 rounded-xl text-sm border"></div>
 
     <!-- ==================== 1. หน้ารายการเพลง ==================== -->
     <section id="listPage" class="space-y-5">
@@ -74,7 +78,10 @@
 
       <!-- Result count & Per page -->
       <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-500 px-1">
-        <div id="resultCount">แสดง 0 เพลง</div>
+        <div class="flex items-center gap-3">
+          <span id="resultCount">กำลังโหลดข้อมูล...</span>
+          <button onclick="fetchSongs()" class="text-xs text-blue-600 hover:underline">↻ รีเฟรช</button>
+        </div>
         <div class="flex items-center gap-2">
           <span>แสดงหน้าละ</span>
           <select id="perPageSelect" onchange="changePerPage()" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-slate-700 text-sm focus:border-blue-500 focus:outline-none">
@@ -190,7 +197,7 @@
 
           <div class="flex justify-end gap-2.5 pt-4 border-t border-slate-100">
             <button type="button" onclick="showPage('list')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">ยกเลิก</button>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition shadow-sm">บันทึกเพลง</button>
+            <button id="saveBtn" type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium transition shadow-sm">บันทึกเพลง</button>
           </div>
         </form>
       </div>
@@ -238,7 +245,7 @@
         <button onclick="cancelDelete()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
           ยกเลิก
         </button>
-        <button onclick="confirmDelete()" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition">
+        <button id="confirmDeleteBtn" onclick="confirmDelete()" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition">
           ลบ
         </button>
       </div>
@@ -246,41 +253,18 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'nana_play_music_songs';
+    // ==================== เชื่อมต่อ Supabase ====================
+    const SUPABASE_URL = 'https://vtxwjsevqsebvjpbkopn.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_6reC0-1Dm0mmZbDQqxc_5g_qeI1IQ1y';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     const MUSICAL_KEYS = [
       'C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B',
       'Cm', 'C#m', 'Dm', 'D#m', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'A#m', 'Bbm', 'Bm'
     ];
 
-    const SAMPLE_SONGS = [
-      { id: '1', title: 'ความลับ', artist: 'Pause', key: 'G', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: '[Intro] | G | Em | C | D |\n\nG          Em\nก็พอจะรู้ว่าเธอนั้นคิดอะไร\nC          D\nแต่เธอก็คงไม่เคยจะพูดมันออกมา', fontSize: 16, align: 'left', images: [] },
-      { id: '2', title: 'ที่ว่าง', artist: 'Pause', key: 'C', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'C       Am\nเธอเคยรู้บ้างไหม\nF       G\nมีใครคนหนึ่งแอบมองเธออยู่', fontSize: 16, align: 'left', images: [] },
-      { id: '3', title: 'ทุกอย่าง', artist: 'Scrubb', key: 'E', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'E            C#m\nเก็บทุกอย่างไว้ในใจ\nA            B\nรอวันที่เธอจะหันมามอง', fontSize: 16, align: 'left', images: [] },
-      { id: '4', title: 'เข้ากันดี', artist: 'Scrubb', key: 'D', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'D       Bm\nไม่ต้องเหมือนใคร\nG       A\nแค่เราเข้ากันได้ดีก็พอ', fontSize: 16, align: 'left', images: [] },
-      { id: '5', title: 'Perfect', artist: 'Ed Sheeran', key: 'G', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: 'G          Em\nI found a love for me\nC                       D\nDarling just dive right in', fontSize: 16, align: 'left', images: [] },
-      { id: '6', title: 'Someone Like You', artist: 'Adele', key: 'A', transpose: '1', artistType: 'ศิลปินหญิง', songType: 'เพลงสากล', chordType: 'Piano Sheet', mode: 'text', text: 'A             E/G#\nI heard that you\'re settled down\nF#m           D\nThat you found a girl and you\'re married now', fontSize: 16, align: 'left', images: [] },
-      { id: '7', title: '月亮代表我的心 (พระจันทร์แทนใจ)', artist: 'Teresa Teng', key: 'C', transpose: '1', artistType: 'ศิลปินหญิง', songType: 'เพลงจีน', chordType: 'Piano Sheet', mode: 'text', text: 'C          Em\n你问我爱你有多深\nF          G\n我爱你有几分', fontSize: 16, align: 'left', images: [] },
-      { id: '8', title: '晴天 (Sunny Day)', artist: 'Jay Chou', key: 'G', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงจีน', chordType: 'Chord Guitar', mode: 'text', text: 'Em     C       G       D\n故事的小黄花 从出生那年就飘着', fontSize: 16, align: 'left', images: [] },
-      { id: '9', title: 'หยุด', artist: 'Groove Riders', key: 'D', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'Dmaj7        Bm7\nหยุด หยุดชีวิต\nEm7          A7\nหยุดกับคนนี้ แม้ว่าใครจะดีสักแค่ไหน', fontSize: 16, align: 'left', images: [] },
-      { id: '10', title: 'ฮอร์โมน', artist: 'Groove Riders', key: 'A', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'A       F#m       D       E\nในคืนที่ฉันได้เจอกับเธอ', fontSize: 16, align: 'left', images: [] },
-      { id: '11', title: 'ไม่เป็นไร', artist: 'Lipta', key: 'F', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Piano Sheet', mode: 'text', text: 'F    Dm    Bb    C\nไม่เป็นไร ถ้าเธอจะไป', fontSize: 16, align: 'left', images: [] },
-      { id: '12', title: 'พิง', artist: 'Nont Tanont', key: 'C', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Piano Sheet', mode: 'text', text: 'C      G/B     Am      F\nอยู่ตรงนี้เสมอให้เธอได้พิง', fontSize: 16, align: 'left', images: [] },
-      { id: '13', title: 'โต๊ะริม', artist: 'Nont Tanont', key: 'Eb', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'Eb     Cm     Fm     Bb\nมองเธอนั่งอยู่ที่โต๊ะริม', fontSize: 16, align: 'left', images: [] },
-      { id: '14', title: 'รักติดไซเรน', artist: 'Ice Paris & Pearwah', key: 'G', transpose: '1', artistType: 'ศิลปินหญิง', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'G     Bm     Em     C\nรักเธอแค่ไหน ใจก็รู้ดี', fontSize: 16, align: 'left', images: [] },
-      { id: '15', title: 'ถ้าเธอรักฉันจริง', artist: 'Three Man Down', key: 'D', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'D     Bm     G     A\nถ้าเธอรักฉันจริง เธอจะไม่ทิ้งกันไป', fontSize: 16, align: 'left', images: [] },
-      { id: '16', title: 'ฝนตกไหม', artist: 'Three Man Down', key: 'E', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'E     C#m     A     B\nที่ตรงนั้นฝนตกไหม สบายดีไหม', fontSize: 16, align: 'left', images: [] },
-      { id: '17', title: 'Shape of You', artist: 'Ed Sheeran', key: 'C#m', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: 'C#m   F#m   A   B\nThe club isn\'t the best place to find a lover', fontSize: 16, align: 'left', images: [] },
-      { id: '18', title: 'All of Me', artist: 'John Legend', key: 'Ab', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงสากล', chordType: 'Piano Sheet', mode: 'text', text: 'Fm    Db    Ab    Eb\nWhat would I do without your smart mouth', fontSize: 16, align: 'left', images: [] },
-      { id: '19', title: 'Lover', artist: 'Taylor Swift', key: 'G', transpose: '1', artistType: 'ศิลปินหญิง', songType: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: 'G       D       C\nWe could leave the Christmas lights up \'til January', fontSize: 16, align: 'left', images: [] },
-      { id: '20', title: 'Love Story', artist: 'Taylor Swift', key: 'D', transpose: '1', artistType: 'ศิลปินหญิง', songType: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: 'D       Bm       G       A\nWe were both young when I first saw you', fontSize: 16, align: 'left', images: [] },
-      { id: '21', title: '告白气球 (Love Confession)', artist: 'Jay Chou', key: 'B', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงจีน', chordType: 'Piano Sheet', mode: 'text', text: 'B    F#    G#m    E\n塞纳河畔 左岸的咖啡', fontSize: 16, align: 'left', images: [] },
-      { id: '22', title: '小幸运 (A Little Happiness)', artist: 'Hebe Tien', key: 'F', transpose: '1', artistType: 'ศิลปินหญิง', songType: 'เพลงจีน', chordType: 'Piano Sheet', mode: 'text', text: 'F    Dm    Bb    C\n我听见雨滴落在青青草地', fontSize: 16, align: 'left', images: [] },
-      { id: '23', title: 'เธอหมุนรอบฉัน ฉันหมุนรอบเธอ', artist: 'Scrubb', key: 'C', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'C     Am     F     G\nเธอหมุนรอบฉัน ฉันหมุนรอบเธอ', fontSize: 16, align: 'left', images: [] },
-      { id: '24', title: 'ดาว', artist: 'Pause', key: 'A', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'A     F#m     D     E\nอยากจะขอเป็นดาวดวงหนึ่งบนฟ้า', fontSize: 16, align: 'left', images: [] }
-    ];
-
-    let songs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || SAMPLE_SONGS;
-    let filteredSongs = [...songs];
+    let songs = [];
+    let filteredSongs = [];
     let currentPage = 1;
     let perPage = 20;
     let currentSong = null;
@@ -289,6 +273,21 @@
     let editorAlign = 'left';
     let uploadedImages = [];
     let viewFontSize = 16;
+
+    function showBanner(msg, type = 'info') {
+      const el = document.getElementById('statusBanner');
+      el.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-blue-50', 'text-blue-700', 'border-blue-200');
+      if (type === 'error') {
+        el.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+      } else {
+        el.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+      }
+      el.textContent = msg;
+    }
+
+    function hideBanner() {
+      document.getElementById('statusBanner').classList.add('hidden');
+    }
 
     function initDropdowns() {
       const keySelect = document.getElementById('keyInput');
@@ -300,8 +299,29 @@
         .map(n => `<option value="${n}">${n}</option>`).join('');
     }
 
-    function saveToStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+    // ดึงข้อมูลเพลงทั้งหมดจาก Supabase (เรียงล่าสุดขึ้นก่อน)
+    async function fetchSongs(openIdAfter = null) {
+      document.getElementById('resultCount').textContent = 'กำลังโหลดข้อมูลจาก Cloud...';
+      hideBanner();
+
+      const { data, error } = await supabaseClient
+        .from('songs')
+        .select('*')
+        .order('id', { ascending: false });
+
+      if (error) {
+        console.error(error);
+        showBanner('ไม่สามารถเชื่อมต่อฐานข้อมูลได้: ' + error.message, 'error');
+        document.getElementById('resultCount').textContent = 'โหลดข้อมูลไม่สำเร็จ';
+        return;
+      }
+
+      songs = data || [];
+      if (openIdAfter) {
+        openViewPage(openIdAfter);
+      } else {
+        applyFilters(false);
+      }
     }
 
     function showPage(page) {
@@ -327,7 +347,7 @@
       const chordType = document.getElementById('filterChordType').value;
 
       filteredSongs = songs.filter(s => {
-        const matchQ = !q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q);
+        const matchQ = !q || (s.title || '').toLowerCase().includes(q) || (s.artist || '').toLowerCase().includes(q);
         const matchArtist = !artistType || s.artistType === artistType;
         const matchSong = !songType || s.songType === songType;
         const matchChord = !chordType || s.chordType === chordType;
@@ -359,7 +379,7 @@
       countEl.textContent = `พบทั้งหมด ${total} เพลง`;
 
       if (pageItems.length === 0) {
-        listEl.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-400 text-sm">ไม่พบเพลงที่ตรงกับเงื่อนไขการค้นหา</div>`;
+        listEl.innerHTML = `<div class="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-400 text-sm">ยังไม่มีเพลงในระบบ หรือไม่พบเพลงที่ตรงกับเงื่อนไขการค้นหา</div>`;
         pagEl.innerHTML = '';
         return;
       }
@@ -401,7 +421,7 @@
     }
 
     function openViewPage(id) {
-      const song = songs.find(s => s.id === id);
+      const song = songs.find(s => String(s.id) === String(id));
       if (!song) {
         showPage('list');
         return;
@@ -421,7 +441,7 @@
       const imgEl = document.getElementById('viewImages');
       const fontCtrl = document.getElementById('viewFontControls');
 
-      if (song.mode === 'image' && song.images && song.images.length > 0) {
+      if (song.mode === 'image' && Array.isArray(song.images) && song.images.length > 0) {
         fontCtrl.classList.add('hidden');
         textEl.classList.add('hidden');
         imgEl.classList.remove('hidden');
@@ -461,24 +481,24 @@
     }
 
     function openEditPage(id) {
-      const song = songs.find(s => s.id === id);
+      const song = songs.find(s => String(s.id) === String(id));
       if (!song) return;
       document.getElementById('editSongId').value = song.id;
       document.getElementById('uploadTitle').textContent = 'แก้ไขข้อมูลเพลง';
-      document.getElementById('titleInput').value = song.title;
-      document.getElementById('artistInput').value = song.artist;
-      document.getElementById('keyInput').value = song.key;
-      document.getElementById('transposeInput').value = song.transpose;
-      document.getElementById('artistTypeInput').value = song.artistType;
-      document.getElementById('songTypeInput').value = song.songType;
-      document.getElementById('chordTypeInput').value = song.chordType;
+      document.getElementById('titleInput').value = song.title || '';
+      document.getElementById('artistInput').value = song.artist || '';
+      document.getElementById('keyInput').value = song.key || '';
+      document.getElementById('transposeInput').value = song.transpose || '1';
+      document.getElementById('artistTypeInput').value = song.artistType || '';
+      document.getElementById('songTypeInput').value = song.songType || '';
+      document.getElementById('chordTypeInput').value = song.chordType || '';
       document.getElementById('chordTextInput').value = song.text || '';
       editorFontSize = song.fontSize || 15;
       editorAlign = song.align || 'left';
       document.getElementById('chordTextInput').style.fontSize = `${editorFontSize}px`;
       document.getElementById('chordTextInput').style.textAlign = editorAlign;
       document.getElementById('editorFontSizeLabel').textContent = `${editorFontSize}px`;
-      uploadedImages = song.images ? [...song.images] : [];
+      uploadedImages = Array.isArray(song.images) ? [...song.images] : [];
       renderImagePreviews();
       setContentMode(song.mode || 'text');
       showPage('upload');
@@ -552,11 +572,16 @@
       renderImagePreviews();
     }
 
-    function saveSong(event) {
+    // บันทึกข้อมูล (เพิ่มใหม่ / แก้ไข) ขึ้น Supabase
+    async function saveSong(event) {
       event.preventDefault();
+      const saveBtn = document.getElementById('saveBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'กำลังบันทึก...';
+      hideBanner();
+
       const editId = document.getElementById('editSongId').value;
-      const songData = {
-        id: editId || String(Date.now()),
+      const payload = {
         title: document.getElementById('titleInput').value.trim(),
         artist: document.getElementById('artistInput').value.trim(),
         key: document.getElementById('keyInput').value,
@@ -571,14 +596,22 @@
         images: uploadedImages
       };
 
+      let result;
       if (editId) {
-        const idx = songs.findIndex(s => s.id === editId);
-        if (idx !== -1) songs[idx] = songData;
+        result = await supabaseClient.from('songs').update(payload).eq('id', editId);
       } else {
-        songs.unshift(songData);
+        result = await supabaseClient.from('songs').insert([payload]);
       }
 
-      saveToStorage();
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'บันทึกเพลง';
+
+      if (result.error) {
+        showBanner('บันทึกไม่สำเร็จ: ' + result.error.message, 'error');
+        return;
+      }
+
+      await fetchSongs();
       showPage('list');
     }
 
@@ -598,20 +631,31 @@
       showPage('list');
     }
 
-    function confirmDelete() {
+    async function confirmDelete() {
+      const btn = document.getElementById('confirmDeleteBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังลบ...';
+
       if (currentSong) {
-        songs = songs.filter(s => s.id !== currentSong.id);
-        saveToStorage();
+        const { error } = await supabaseClient.from('songs').delete().eq('id', currentSong.id);
+        if (error) {
+          showBanner('ลบเพลงไม่สำเร็จ: ' + error.message, 'error');
+        }
         currentSong = null;
       }
+
+      btn.disabled = false;
+      btn.textContent = 'ลบ';
       const modal = document.getElementById('deleteModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+
+      await fetchSongs();
       showPage('list');
     }
 
     function escapeHtml(text) {
-      return String(text).replace(/[&<>"']/g, m => ({
+      return String(text || '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
@@ -620,11 +664,7 @@
     initDropdowns();
     const params = new URLSearchParams(window.location.search);
     const openSongId = params.get('song');
-    if (openSongId) {
-      openViewPage(openSongId);
-    } else {
-      applyFilters(true);
-    }
+    fetchSongs(openSongId);
   </script>
 </body>
 </html>
