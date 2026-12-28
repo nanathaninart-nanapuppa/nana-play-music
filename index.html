@@ -3,1240 +3,628 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nana Play Music — คลังคอร์ดเพลงและโน้ตดนตรี</title>
-
-  <!-- Tailwind CSS -->
+  <title>Nana Play Music</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            navy: {
-              800: '#1e293b',
-              900: '#0f172a',
-              950: '#020617',
-            },
-            amberGold: {
-              400: '#fbbf24',
-              500: '#f59e0b',
-              600: '#d97706',
-              700: '#b45309',
-            }
-          },
-          fontFamily: {
-            sans: ['Prompt', 'Noto Sans Thai', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
-
-  <!-- Google Fonts: Prompt, Noto Sans Thai, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Prompt', 'Noto Sans Thai', sans-serif;
-      background-color: #fafaf9;
-      color: #0f172a;
+      font-family: 'Prompt', sans-serif;
+      background-color: #0b1220;
+      color: #f1f5f9;
     }
-
-    /* Smooth custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #f1f5f9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
-
-    /* Hide scrollbar for horizontal filter strip on mobile */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Chord text display */
-    .chord-section-tag {
-      display: inline-block;
-      color: #d97706;
-      background-color: #fef3c7;
-      padding: 1px 8px;
-      border-radius: 6px;
-      font-weight: 600;
-      margin-top: 6px;
-      margin-bottom: 2px;
-    }
-
-    /* Toast animation */
-    @keyframes slideUpFade {
-      0% { opacity: 0; transform: translateY(16px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    .toast-enter {
-      animation: slideUpFade 0.25s ease-out forwards;
+    .font-chord {
+      font-family: 'JetBrains Mono', monospace;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-navy-900">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Navbar -->
-  <header class="sticky top-0 z-40 bg-navy-900 text-white shadow-md border-b border-navy-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <!-- Brand Logo -->
-      <button onclick="navigateTo('list')" class="flex items-center gap-3 group focus:outline-none">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
-          <svg class="w-6 h-6 text-navy-900" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-          </svg>
+  <!-- Header -->
+  <header class="bg-[#111c32]/90 backdrop-blur border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <button onclick="showPage('list')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-[#0b1220] font-bold text-lg shadow-lg shadow-amber-500/20">
+          ♪
         </div>
-        <div class="text-left">
-          <div class="font-bold text-lg sm:text-xl tracking-tight leading-none text-white">
-            Nana <span class="text-amber-400">Play Music</span>
-          </div>
-          <div class="text-[11px] text-slate-400 hidden sm:block">คลังคอร์ดเพลงและโน้ตดนตรี</div>
+        <div>
+          <h1 class="text-lg font-semibold text-white group-hover:text-amber-400 transition leading-tight">Nana Play Music</h1>
+          <p class="text-[11px] text-slate-400">Chord &amp; Piano Sheet Library</p>
         </div>
       </button>
-
-      <!-- Right Action -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button id="nav-list-btn" onclick="navigateTo('list')" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-200 hover:bg-navy-800 hover:text-white transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-          </svg>
-          รายการเพลง
-        </button>
-        <button onclick="openCreatePage()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-navy-900 shadow-lg shadow-amber-500/20 transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Upload เพลง</span>
-        </button>
-      </div>
+      <button onclick="openUploadPage()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0b1220] font-semibold text-sm transition flex items-center gap-1.5 shadow-lg shadow-amber-500/20">
+        <span>+ Upload เพลง</span>
+      </button>
     </div>
   </header>
 
-  <!-- Main Content Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
 
-    <!-- ==================== PAGE 1: SONG LIST ==================== -->
-    <section id="page-list" class="space-y-5">
-      <!-- Page Title & Summary -->
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h1 class="text-2xl sm:text-3xl font-bold text-navy-900">รายการเพลงทั้งหมด</h1>
-          <p class="text-sm text-slate-500 mt-1">ค้นหา กรองประเภท และเปิดดูคอร์ดเพลงหรือโน้ตเปียโนได้ง่ายๆ</p>
-        </div>
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs sm:text-sm text-slate-600 shadow-sm w-fit">
-          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-          พบทั้งหมด <strong id="total-count" class="text-navy-900">0</strong> เพลง
-        </div>
-      </div>
-
-      <!-- Search & Filters Card -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4">
-        <!-- Search Bar -->
+    <!-- ==================== 1. หน้ารายการเพลง ==================== -->
+    <section id="listPage" class="space-y-5">
+      <!-- Search & Filters -->
+      <div class="bg-[#111c32] border border-slate-800 rounded-2xl p-4 space-y-3">
         <div class="relative">
-          <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input
-            id="search-input"
-            type="text"
+          <input id="searchInput" type="text" oninput="applyFilters(true)"
             placeholder="ค้นหาจากชื่อเพลง หรือ ชื่อศิลปิน..."
-            oninput="handleSearch(this.value)"
-            class="w-full pl-11 pr-10 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 text-sm sm:text-base transition"
-          />
-          <button
-            id="clear-search-btn"
-            onclick="clearSearch()"
-            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
-            title="ล้างคำค้นหา"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+            class="w-full bg-[#0b1220] border border-slate-700 focus:border-amber-500 focus:outline-none rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500" />
         </div>
 
-        <!-- Single-Row Filter Bar -->
-        <div class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1">
-          <!-- Artist Gender Filter -->
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-xs font-medium text-slate-500 mr-1">ศิลปิน:</span>
-            <select id="filter-gender" onchange="handleFilterChange()" class="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white text-sm text-navy-900 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 cursor-pointer">
-              <option value="all">ทั้งหมด</option>
-              <option value="ศิลปินชาย">ศิลปินชาย</option>
-              <option value="ศิลปินหญิง">ศิลปินหญิง</option>
-            </select>
-          </div>
-
-          <div class="w-px h-6 bg-slate-200 shrink-0"></div>
-
-          <!-- Song Language/Type Filter -->
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-xs font-medium text-slate-500 mr-1">ประเภทเพลง:</span>
-            <select id="filter-category" onchange="handleFilterChange()" class="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white text-sm text-navy-900 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 cursor-pointer">
-              <option value="all">ทั้งหมด</option>
-              <option value="เพลงไทย">เพลงไทย</option>
-              <option value="เพลงสากล">เพลงสากล</option>
-              <option value="เพลงจีน">เพลงจีน</option>
-            </select>
-          </div>
-
-          <div class="w-px h-6 bg-slate-200 shrink-0"></div>
-
-          <!-- Chord/Sheet Type Filter -->
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-xs font-medium text-slate-500 mr-1">ประเภทคอร์ด/โน้ต:</span>
-            <select id="filter-chordType" onchange="handleFilterChange()" class="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-white text-sm text-navy-900 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 cursor-pointer">
-              <option value="all">ทั้งหมด</option>
-              <option value="Chord Guitar">Chord Guitar</option>
-              <option value="Piano Sheet">Piano Sheet</option>
-            </select>
-          </div>
-
-          <!-- Reset Filter Button -->
-          <button onclick="resetFilters()" class="ml-auto shrink-0 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-amber-600 px-2.5 py-2 rounded-lg hover:bg-amber-50 transition">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            ล้างตัวกรอง
-          </button>
+        <!-- Filters in one row on desktop -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <select id="filterArtistType" onchange="applyFilters(true)" class="bg-[#0b1220] border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+            <option value="">ประเภทศิลปิน: ทั้งหมด</option>
+            <option value="ศิลปินชาย">ศิลปินชาย</option>
+            <option value="ศิลปินหญิง">ศิลปินหญิง</option>
+          </select>
+          <select id="filterSongType" onchange="applyFilters(true)" class="bg-[#0b1220] border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+            <option value="">ประเภทเพลง: ทั้งหมด</option>
+            <option value="เพลงไทย">เพลงไทย</option>
+            <option value="เพลงสากล">เพลงสากล</option>
+            <option value="เพลงจีน">เพลงจีน</option>
+          </select>
+          <select id="filterChordType" onchange="applyFilters(true)" class="bg-[#0b1220] border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:border-amber-500 focus:outline-none">
+            <option value="">ประเภทคอร์ด/โน้ต: ทั้งหมด</option>
+            <option value="Chord Guitar">Chord Guitar</option>
+            <option value="Piano Sheet">Piano Sheet</option>
+          </select>
         </div>
       </div>
 
-      <!-- Song List Container -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <!-- Desktop Table Header -->
-        <div class="hidden md:grid md:grid-cols-12 gap-4 px-6 py-3.5 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-          <div class="col-span-4">ชื่อเพลง / ศิลปิน</div>
-          <div class="col-span-2">ประเภทคอร์ด</div>
-          <div class="col-span-2">คีย์เพลง</div>
-          <div class="col-span-2">หมวดหมู่</div>
-          <div class="col-span-2 text-right">จัดการ</div>
-        </div>
-
-        <!-- Rows rendered by JS -->
-        <div id="song-list-body" class="divide-y divide-slate-100"></div>
-
-        <!-- Empty State -->
-        <div id="empty-state" class="hidden py-16 px-4 text-center">
-          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
-            </svg>
-          </div>
-          <h3 class="text-base font-semibold text-navy-900">ไม่พบเพลงที่ตรงกับเงื่อนไข</h3>
-          <p class="text-sm text-slate-500 mt-1">ลองเปลี่ยนคำค้นหา หรือกดล้างตัวกรองเพื่อดูเพลงทั้งหมด</p>
-        </div>
-      </div>
-
-      <!-- Pagination Bar -->
-      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white rounded-2xl border border-slate-200/80 px-5 py-3.5 shadow-sm">
-        <div class="flex items-center gap-2 text-sm text-slate-600">
+      <!-- Result count & Per page -->
+      <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-400">
+        <div id="resultCount">แสดง 0 เพลง</div>
+        <div class="flex items-center gap-2">
           <span>แสดงหน้าละ</span>
-          <select id="page-size-select" onchange="handlePageSizeChange(this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40 cursor-pointer">
-            <option value="20">20</option>
+          <select id="perPageSelect" onchange="changePerPage()" class="bg-[#111c32] border border-slate-700 rounded-lg px-2.5 py-1 text-slate-200 text-sm focus:border-amber-500 focus:outline-none">
+            <option value="20" selected>20</option>
             <option value="50">50</option>
           </select>
           <span>รายการ</span>
-          <span class="text-slate-300 mx-1">|</span>
-          <span id="pagination-info" class="text-xs sm:text-sm text-slate-500">1–20 จาก 24</span>
+        </div>
+      </div>
+
+      <!-- Song List -->
+      <div id="songList" class="space-y-2.5"></div>
+
+      <!-- Pagination Controls -->
+      <div id="pagination" class="flex items-center justify-center gap-2 pt-4"></div>
+    </section>
+
+    <!-- ==================== 2. หน้า Upload / แก้ไขเพลง ==================== -->
+    <section id="uploadPage" class="hidden max-w-3xl mx-auto">
+      <div class="bg-[#111c32] border border-slate-800 rounded-2xl p-6 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+          <h2 id="uploadTitle" class="text-xl font-semibold text-white">Upload เพลงใหม่</h2>
+          <button onclick="showPage('list')" class="text-sm text-slate-400 hover:text-white transition">← กลับหน้ารายการ</button>
         </div>
 
-        <div id="pagination-controls" class="flex items-center gap-1.5"></div>
+        <form id="songForm" onsubmit="saveSong(event)" class="space-y-4">
+          <input type="hidden" id="editSongId" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm text-slate-300 mb-1">ชื่อเพลง <span class="text-red-400">*</span></label>
+              <input id="titleInput" required type="text" placeholder="เช่น ความลับ" class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-sm text-slate-300 mb-1">ชื่อศิลปิน <span class="text-red-400">*</span></label>
+              <input id="artistInput" required type="text" placeholder="เช่น Pause" class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm text-slate-300 mb-1">คีย์เพลง <span class="text-red-400">*</span></label>
+              <select id="keyInput" required class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-sm text-slate-300 mb-1">Transpose Key <span class="text-red-400">*</span></label>
+              <select id="transposeInput" required class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-sm text-slate-300 mb-1">ประเภทศิลปิน <span class="text-red-400">*</span></label>
+              <select id="artistTypeInput" required class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                <option value="">เลือก...</option>
+                <option value="ศิลปินชาย">ศิลปินชาย</option>
+                <option value="ศิลปินหญิง">ศิลปินหญิง</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm text-slate-300 mb-1">ประเภทเพลง <span class="text-red-400">*</span></label>
+              <select id="songTypeInput" required class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                <option value="">เลือก...</option>
+                <option value="เพลงไทย">เพลงไทย</option>
+                <option value="เพลงสากล">เพลงสากล</option>
+                <option value="เพลงจีน">เพลงจีน</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm text-slate-300 mb-1">ประเภทคอร์ด/โน้ต <span class="text-red-400">*</span></label>
+              <select id="chordTypeInput" required class="w-full bg-[#0b1220] border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+                <option value="">เลือก...</option>
+                <option value="Chord Guitar">Chord Guitar</option>
+                <option value="Piano Sheet">Piano Sheet</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Content Type Toggle -->
+          <div class="pt-2">
+            <label class="block text-sm text-slate-300 mb-2">วิธีใส่คอร์ดเพลง</label>
+            <div class="flex gap-2 mb-3">
+              <button type="button" id="modeTextBtn" onclick="setContentMode('text')" class="px-4 py-2 rounded-xl text-sm font-medium bg-amber-500 text-[#0b1220]">พิมพ์คอร์ด</button>
+              <button type="button" id="modeImageBtn" onclick="setContentMode('image')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">Upload รูป (ไม่เกิน 10 รูป)</button>
+            </div>
+
+            <!-- Text Mode -->
+            <div id="textModeArea" class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2 bg-[#0b1220] border border-slate-700 rounded-xl p-2 text-xs">
+                <span class="text-slate-400 px-1">ขนาด Font:</span>
+                <button type="button" onclick="adjustEditorFont(-2)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">A-</button>
+                <span id="editorFontSizeLabel" class="text-amber-400 font-semibold w-10 text-center">15px</span>
+                <button type="button" onclick="adjustEditorFont(2)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">A+</button>
+                <div class="h-4 w-px bg-slate-700 mx-1"></div>
+                <button type="button" onclick="setEditorAlign('left')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">ชิดซ้าย</button>
+                <button type="button" onclick="setEditorAlign('center')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">กึ่งกลาง</button>
+              </div>
+              <textarea id="chordTextInput" rows="10" style="font-size: 15px; text-align: left;"
+                placeholder="วางหรือพิมพ์เนื้อเพลงและคอร์ดที่นี่..."
+                class="w-full font-chord bg-[#0b1220] border border-slate-700 rounded-xl p-4 text-slate-100 focus:border-amber-500 focus:outline-none leading-relaxed"></textarea>
+            </div>
+
+            <!-- Image Mode -->
+            <div id="imageModeArea" class="hidden space-y-3">
+              <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-amber-500 rounded-xl p-6 cursor-pointer bg-[#0b1220] transition">
+                <span class="text-sm text-slate-300 font-medium">กดเพื่อเลือกรูปคอร์ด/โน้ต</span>
+                <span class="text-xs text-slate-500 mt-1">อัปโหลดได้สูงสุด 10 รูปต่อเพลง</span>
+                <input id="imageInput" type="file" accept="image/*" multiple onchange="handleImageUpload(event)" class="hidden" />
+              </label>
+              <div id="imagePreviewGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+            <button type="button" onclick="showPage('list')" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">ยกเลิก</button>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0b1220] text-sm font-semibold transition">บันทึกเพลง</button>
+          </div>
+        </form>
       </div>
     </section>
 
-    <!-- ==================== PAGE 2: UPLOAD / EDIT SONG ==================== -->
-    <section id="page-upload" class="hidden max-w-4xl mx-auto space-y-6">
-      <!-- Top Back Bar -->
-      <div class="flex items-center justify-between gap-3">
-        <button onclick="navigateTo('list')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-navy-900 bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-sm transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-          กลับหน้ารายการเพลง
-        </button>
-        <span id="form-mode-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800">เพิ่มเพลงใหม่</span>
-      </div>
-
-      <!-- Main Form Card -->
-      <form id="song-form" onsubmit="handleSaveSong(event)" novalidate class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-8 space-y-6">
-        <div class="border-b border-slate-100 pb-4">
-          <h2 id="form-title" class="text-xl sm:text-2xl font-bold text-navy-900">Upload คอร์ดเพลงใหม่</h2>
-          <p class="text-sm text-slate-500 mt-1">กรอกข้อมูลที่มีเครื่องหมาย <span class="text-red-500 font-semibold">*</span> ให้ครบถ้วน</p>
+    <!-- ==================== 3. หน้าดูเพลง ==================== -->
+    <section id="viewPage" class="hidden space-y-4">
+      <div class="bg-[#111c32] border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 id="viewTitle" class="text-2xl font-bold text-white">ชื่อเพลง</h2>
+          <p id="viewArtist" class="text-amber-400 font-medium mt-0.5">ศิลปิน</p>
+          <div id="viewMeta" class="flex flex-wrap gap-2 mt-2.5 text-xs"></div>
         </div>
-
-        <!-- Inline Error Alert -->
-        <div id="form-error-box" class="hidden p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2.5">
-          <svg class="w-5 h-5 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span id="form-error-text">กรุณากรอกข้อมูลให้ครบถ้วน</span>
-        </div>
-
-        <!-- Grid: Song Title & Artist -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div>
-            <label for="input-title" class="block text-sm font-semibold text-navy-900 mb-1.5">
-              ชื่อเพลง <span class="text-red-500">*</span>
-            </label>
-            <input id="input-title" type="text" placeholder="เช่น คำยินดี, Perfect, 月亮代表我的心" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 text-sm transition" />
-          </div>
-          <div>
-            <label for="input-artist" class="block text-sm font-semibold text-navy-900 mb-1.5">
-              ชื่อศิลปิน <span class="text-red-500">*</span>
-            </label>
-            <input id="input-artist" type="text" placeholder="เช่น Klear, Ed Sheeran, Teresa Teng" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 text-sm transition" />
-          </div>
-        </div>
-
-        <!-- Grid: Key & Transpose Key -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div>
-            <label for="input-key" class="block text-sm font-semibold text-navy-900 mb-1.5">
-              คีย์เพลง (ตามทฤษฎีดนตรี) <span class="text-red-500">*</span>
-            </label>
-            <select id="input-key" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 text-sm font-medium cursor-pointer">
-              <option value="">-- เลือกคีย์เพลง --</option>
-              <optgroup label="Major Keys">
-                <option value="C">C</option>
-                <option value="C#/Db">C# / Db</option>
-                <option value="D">D</option>
-                <option value="D#/Eb">D# / Eb</option>
-                <option value="E">E</option>
-                <option value="F">F</option>
-                <option value="F#/Gb">F# / Gb</option>
-                <option value="G">G</option>
-                <option value="G#/Ab">G# / Ab</option>
-                <option value="A">A</option>
-                <option value="A#/Bb">A# / Bb</option>
-                <option value="B">B</option>
-              </optgroup>
-              <optgroup label="Minor Keys">
-                <option value="Cm">Cm</option>
-                <option value="C#m/Dbm">C#m / Dbm</option>
-                <option value="Dm">Dm</option>
-                <option value="D#m/Ebm">D#m / Ebm</option>
-                <option value="Em">Em</option>
-                <option value="Fm">Fm</option>
-                <option value="F#m/Gbm">F#m / Gbm</option>
-                <option value="Gm">Gm</option>
-                <option value="G#m/Abm">G#m / Abm</option>
-                <option value="Am">Am</option>
-                <option value="A#m/Bbm">A#m / Bbm</option>
-                <option value="Bm">Bm</option>
-              </optgroup>
-            </select>
-          </div>
-
-          <div>
-            <label for="input-transpose" class="block text-sm font-semibold text-navy-900 mb-1.5">
-              Transpose Key <span class="text-red-500">*</span>
-            </label>
-            <select id="input-transpose" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 text-sm font-medium cursor-pointer">
-              <option value="">-- เลือก 1 - 12 --</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Segmented Radios: Gender, Category, Chord Type -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <!-- Artist Gender -->
-          <div>
-            <label class="block text-sm font-semibold text-navy-900 mb-2">
-              ประเภทศิลปิน <span class="text-red-500">*</span>
-            </label>
-            <div class="grid grid-cols-2 gap-2" id="group-gender">
-              <button type="button" data-value="ศิลปินชาย" onclick="selectSegment('gender', 'ศิลปินชาย')" class="seg-btn py-2.5 px-3 rounded-xl border text-sm font-medium transition">ศิลปินชาย</button>
-              <button type="button" data-value="ศิลปินหญิง" onclick="selectSegment('gender', 'ศิลปินหญิง')" class="seg-btn py-2.5 px-3 rounded-xl border text-sm font-medium transition">ศิลปินหญิง</button>
-            </div>
-          </div>
-
-          <!-- Song Category -->
-          <div>
-            <label class="block text-sm font-semibold text-navy-900 mb-2">
-              ประเภทเพลง <span class="text-red-500">*</span>
-            </label>
-            <div class="grid grid-cols-3 gap-1.5" id="group-category">
-              <button type="button" data-value="เพลงไทย" onclick="selectSegment('category', 'เพลงไทย')" class="seg-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-medium transition">เพลงไทย</button>
-              <button type="button" data-value="เพลงสากล" onclick="selectSegment('category', 'เพลงสากล')" class="seg-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-medium transition">เพลงสากล</button>
-              <button type="button" data-value="เพลงจีน" onclick="selectSegment('category', 'เพลงจีน')" class="seg-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-medium transition">เพลงจีน</button>
-            </div>
-          </div>
-
-          <!-- Chord Type -->
-          <div>
-            <label class="block text-sm font-semibold text-navy-900 mb-2">
-              ประเภทคอร์ด/โน้ต <span class="text-red-500">*</span>
-            </label>
-            <div class="grid grid-cols-2 gap-2" id="group-chordType">
-              <button type="button" data-value="Chord Guitar" onclick="selectSegment('chordType', 'Chord Guitar')" class="seg-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-medium transition">Chord Guitar</button>
-              <button type="button" data-value="Piano Sheet" onclick="selectSegment('chordType', 'Piano Sheet')" class="seg-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-medium transition">Piano Sheet</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Chord Upload Section (2 Tabs) -->
-        <div class="pt-4 border-t border-slate-100 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <label class="text-sm font-semibold text-navy-900">รูปแบบการอัปโหลดคอร์ดเพลง</label>
-            <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 w-fit">
-              <button type="button" id="tab-btn-image" onclick="switchUploadTab('image')" class="px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                Upload รูป
-              </button>
-              <button type="button" id="tab-btn-text" onclick="switchUploadTab('text')" class="px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                </svg>
-                พิมพ์คอร์ด
-              </button>
-            </div>
-          </div>
-
-          <!-- TAB 1: Upload Images -->
-          <div id="tab-panel-image" class="space-y-4">
-            <div
-              id="dropzone"
-              onclick="document.getElementById('image-file-input').click()"
-              class="border-2 border-dashed border-slate-300 hover:border-amber-500 bg-slate-50 hover:bg-amber-50/40 rounded-2xl p-8 text-center cursor-pointer transition"
-            >
-              <input id="image-file-input" type="file" accept="image/*" multiple class="hidden" onchange="handleImageFiles(this.files)" />
-              <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                </svg>
-              </div>
-              <p class="text-sm font-semibold text-navy-900">คลิกเพื่อเลือกรูปภาพ หรือลากไฟล์มาวางที่นี่</p>
-              <p class="text-xs text-slate-500 mt-1">รองรับ JPG, PNG, WEBP • สูงสุดไม่เกิน 10 รูปต่อเพลง</p>
-              <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold text-navy-900">
-                จำนวนรูป: <span id="image-count-text" class="text-amber-600">0/10</span>
-              </div>
-            </div>
-
-            <!-- Image Previews -->
-            <div id="image-preview-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
-          </div>
-
-          <!-- TAB 2: Type Chords -->
-          <div id="tab-panel-text" class="hidden space-y-3">
-            <!-- Formatting Toolbar -->
-            <div class="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-slate-100 border border-slate-200">
-              <button type="button" onclick="toggleEditorAlign('left')" id="tool-align-left" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium hover:bg-amber-50 hover:border-amber-300 transition" title="ชิดซ้าย">ชิดซ้าย</button>
-              <button type="button" onclick="toggleEditorAlign('center')" id="tool-align-center" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium hover:bg-amber-50 hover:border-amber-300 transition" title="กึ่งกลาง">กึ่งกลาง</button>
-              <div class="w-px h-5 bg-slate-300"></div>
-              <button type="button" onclick="toggleEditorMono()" id="tool-mono" class="px-2.5 py-1.5 rounded-lg bg-navy-900 text-white border border-navy-900 text-xs font-mono font-medium transition">Monospace</button>
-              <button type="button" onclick="toggleEditorBold()" id="tool-bold" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:bg-amber-50 transition">B</button>
-              <button type="button" onclick="insertSectionTag('[Verse]')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold hover:bg-amber-200 transition">+ [Verse]</button>
-              <button type="button" onclick="insertSectionTag('[Chorus]')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold hover:bg-amber-200 transition">+ [Chorus]</button>
-              <button type="button" onclick="cleanExtraSpaces()" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium hover:bg-amber-50 transition">ล้างช่องว่างเกิน</button>
-
-              <!-- Font size control -->
-              <div class="ml-auto flex items-center gap-1.5">
-                <button type="button" onclick="adjustEditorFont(-2)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:bg-amber-50">A-</button>
-                <span id="editor-font-label" class="text-xs font-mono font-semibold text-navy-900 w-10 text-center">15px</span>
-                <button type="button" onclick="adjustEditorFont(2)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:bg-amber-50">A+</button>
-              </div>
-            </div>
-
-            <textarea
-              id="input-chord-text"
-              rows="12"
-              placeholder="[Intro]&#10;G   Em   C   D&#10;&#10;[Verse]&#10;G              Em&#10;วางหรือพิมพ์เนื้อเพลงพร้อมคอร์ดที่นี่..."
-              style="font-size: 15px;"
-              class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 font-mono leading-relaxed transition"
-            ></textarea>
-          </div>
-        </div>
-
-        <!-- Form Actions -->
-        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
-          <button type="button" onclick="navigateTo('list')" class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 transition">ยกเลิก</button>
-          <button type="submit" class="px-7 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-900 text-sm font-bold shadow-lg shadow-amber-500/20 transition active:scale-95">
-            บันทึกข้อมูลเพลง
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <!-- ==================== PAGE 3: VIEW SONG ==================== -->
-    <section id="page-view" class="hidden max-w-4xl mx-auto space-y-5">
-      <!-- Action Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <button onclick="navigateTo('list')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-navy-900 bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-sm transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-          Back กลับหน้ารายการ
-        </button>
-
-        <div class="flex items-center gap-2">
-          <button onclick="openCurrentSongInNewWindow()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-medium text-navy-900 shadow-sm transition">
-            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-            </svg>
-            เปิดในหน้าต่างใหม่
-          </button>
-          <button onclick="editCurrentViewedSong()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-900 text-sm font-semibold shadow-sm transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-            </svg>
-            แก้ไข
-          </button>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="showPage('list')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition">← Back</button>
+          <button onclick="openEditFromView()" class="px-4 py-2 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 hover:bg-amber-500 hover:text-[#0b1220] text-sm font-medium transition">แก้ไข</button>
+          <button onclick="openDeleteModal()" class="px-4 py-2 rounded-xl bg-red-600/20 text-red-400 border border-red-500/40 hover:bg-red-600 hover:text-white text-sm font-medium transition">ลบเพลง</button>
         </div>
       </div>
 
-      <!-- Song Details & Chord Viewer Card -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <!-- Header Banner -->
-        <div class="bg-navy-900 text-white p-6 sm:p-8">
-          <div class="flex flex-wrap items-center gap-2 mb-3" id="view-badges"></div>
-          <h1 id="view-title" class="text-2xl sm:text-3xl font-bold tracking-tight">ชื่อเพลง</h1>
-          <p id="view-artist" class="text-amber-400 font-medium text-base sm:text-lg mt-1">ชื่อศิลปิน</p>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-navy-800 text-xs sm:text-sm">
-            <div>
-              <span class="text-slate-400 block">คีย์เพลง</span>
-              <span id="view-key" class="font-bold text-white text-base">C</span>
-            </div>
-            <div>
-              <span class="text-slate-400 block">Transpose Key</span>
-              <span id="view-transpose" class="font-bold text-white text-base">1</span>
-            </div>
-            <div>
-              <span class="text-slate-400 block">ประเภทศิลปิน</span>
-              <span id="view-gender" class="font-medium text-slate-200">ศิลปินชาย</span>
-            </div>
-            <div>
-              <span class="text-slate-400 block">ประเภทเพลง</span>
-              <span id="view-category" class="font-medium text-slate-200">เพลงไทย</span>
-            </div>
-          </div>
+      <!-- Chord / Sheet Display -->
+      <div class="bg-[#111c32] border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div id="viewFontControls" class="flex items-center justify-end gap-2 text-xs">
+          <span class="text-slate-400">ขนาดตัวอักษร:</span>
+          <button onclick="adjustViewFont(-2)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">A-</button>
+          <span id="viewFontSizeLabel" class="text-amber-400 font-semibold w-10 text-center">16px</span>
+          <button onclick="adjustViewFont(2)" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white">A+</button>
         </div>
-
-        <!-- Chord Content Area -->
-        <div class="p-6 sm:p-8 space-y-6">
-          <!-- Viewer Font Size Control (for text mode) -->
-          <div id="view-text-controls" class="hidden flex items-center justify-between pb-3 border-b border-slate-100">
-            <span class="text-sm font-semibold text-navy-900">เนื้อเพลงและคอร์ด</span>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-slate-500">ขนาดตัวอักษร:</span>
-              <button onclick="adjustViewFont(-2)" class="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 text-xs font-bold">A-</button>
-              <span id="view-font-label" class="text-xs font-mono font-semibold text-navy-900 w-10 text-center">16px</span>
-              <button onclick="adjustViewFont(2)" class="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-amber-50 text-xs font-bold">A+</button>
-            </div>
-          </div>
-
-          <!-- Text Chords Display -->
-          <div id="view-text-content" class="hidden whitespace-pre-wrap leading-relaxed bg-slate-50 rounded-xl p-5 border border-slate-200/70 overflow-x-auto"></div>
-
-          <!-- Image Gallery Display -->
-          <div id="view-image-content" class="hidden space-y-4"></div>
-        </div>
+        <pre id="viewChordText" class="font-chord whitespace-pre-wrap text-slate-100 leading-relaxed overflow-x-auto" style="font-size: 16px;"></pre>
+        <div id="viewImages" class="grid grid-cols-1 gap-4"></div>
       </div>
     </section>
+
   </main>
 
-  <!-- Image Lightbox Modal -->
-  <div id="lightbox" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-    <button onclick="closeLightbox()" class="absolute top-4 right-4 text-white/80 hover:text-white p-2 bg-white/10 rounded-full">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-      </svg>
-    </button>
-    <img id="lightbox-img" src="" alt="Preview" class="max-w-full max-h-[90vh] rounded-lg shadow-2xl" />
+  <!-- ==================== Pop-up ยืนยันการลบเพลง ==================== -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-[#111c32] border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
+      <h3 class="text-lg font-semibold text-white mb-2">ยืนยันการลบเพลง</h3>
+      <p class="text-sm text-slate-300 mb-6">
+        ต้องการลบเพลง <span id="deleteSongName" class="text-amber-400 font-medium"></span> จริงหรือไม่?<br />
+        <span class="text-xs text-slate-400">(หากกดลบแล้วจะไม่สามารถกู้คืนได้)</span>
+      </p>
+      <div class="flex gap-3 justify-center">
+        <button onclick="cancelDelete()" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium transition">
+          ยกเลิก
+        </button>
+        <button onclick="confirmDelete()" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-medium transition">
+          ลบ
+        </button>
+      </div>
+    </div>
   </div>
 
-  <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
-
-  <!-- Footer -->
-  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-400">
-    © 2026 <span class="font-semibold text-navy-900">Nana Play Music</span> — คลังคอร์ดเพลงและโน้ตดนตรีสำหรับนักดนตรี
-  </footer>
-
   <script>
-    // ==================== CONSTANTS & INITIAL SEED DATA ====================
-    const STORAGE_KEY = 'nana_play_music_songs_v1';
-
-    const DEFAULT_SONGS = [
-      { id: '1', title: 'คำยินดี', artist: 'Klear', key: 'G', transpose: 1, gender: 'ศิลปินหญิง', category: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: '[Intro]\nG   Em   C   D\n\n[Verse]\nG                  Em\nยินดีที่ได้พบเธอ แม้ในวันที่สายเกินไป\nC                  D\nเก็บความทรงจำดีๆ ไว้ในใจตลอดกาล\n\n[Chorus]\nG               Em\nขอให้เธอโชคดีกับรักครั้งใหม่\nC               D        G\nฉันยังคงยินดี...แม้น้ำตาจะไหล', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '2', title: 'Perfect', artist: 'Ed Sheeran', key: 'G#/Ab', transpose: 1, gender: 'ศิลปินชาย', category: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: '[Verse]\nG            Em\nI found a love for me\nC                       D\nDarling, just dive right in and follow my lead\n\n[Chorus]\nEm       C          G       D\nBaby, I\'m dancing in the dark\nEm          C        G      D\nWith you between my arms', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '3', title: '月亮代表我的心', artist: 'Teresa Teng', key: 'C', transpose: 2, gender: 'ศิลปินหญิง', category: 'เพลงจีน', chordType: 'Piano Sheet', mode: 'text', text: '[Verse]\nC          Em         F        G\n你问我爱你有多深 我爱你有几分\nF          C          Dm       G\n我的情也真 我的爱也真 月亮代表我的心', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '4', title: 'โต๊ะริม', artist: 'NONT TANONT', key: 'D', transpose: 3, gender: 'ศิลปินชาย', category: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: '[Chorus]\nD               Bm\nจะอยู่ตรงนี้ไม่ไปไหน\nG               A\nจะคอยดูแลเธออยู่ข้างๆ โต๊ะริม', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '5', title: 'Someone Like You', artist: 'Adele', key: 'A', transpose: 1, gender: 'ศิลปินหญิง', category: 'เพลงสากล', chordType: 'Piano Sheet', mode: 'text', text: '[Chorus]\nA              E/G#\nNever mind, I\'ll find someone like you\nF#m            D\nI wish nothing but the best for you, too', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '6', title: 'รักแรกพบ', artist: 'Tattoo Colour', key: 'E', transpose: 4, gender: 'ศิลปินชาย', category: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: '[Verse]\nE            C#m\nเพียงสบตาเธอก็ทำให้ใจละลาย\nA            B\nนี่ใช่ไหมที่เรียกว่ารักแรกพบ', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '7', title: '童话 (Fairy Tale)', artist: 'Michael Wong', key: 'C', transpose: 1, gender: 'ศิลปินชาย', category: 'เพลงจีน', chordType: 'Piano Sheet', mode: 'text', text: '[Chorus]\nC               G/B\n我要变成童话里 你爱的那个天使\nAm              Em\n张开双手 变成翅膀守护你', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '8', title: 'ทรงอย่างแบด', artist: 'Paper Planes', key: 'Am', transpose: 5, gender: 'ศิลปินชาย', category: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: '[Chorus]\nAm      F       C       G\nทรงอย่างแบด แซดอย่างบ่อย เธอไม่อินกับผู้ชาย bad boy', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '9', title: 'River Flows in You', artist: 'Yiruma', key: 'A', transpose: 1, gender: 'ศิลปินชาย', category: 'เพลงสากล', chordType: 'Piano Sheet', mode: 'text', text: '[Theme]\nF#m   D   A   E\nF#m   D   A   E', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '10', title: 'พัง..', artist: 'Bowkylion', key: 'F', transpose: 2, gender: 'ศิลปินหญิง', category: 'เพลงไทย', chordType: 'Piano Sheet', mode: 'text', text: '[Verse]\nF     Dm     Bb     C\nสุดท้ายก็พังไม่เป็นท่า', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '11', title: '小幸运 (A Little Happiness)', artist: 'Hebe Tien', key: 'F', transpose: 1, gender: 'ศิลปินหญิง', category: 'เพลงจีน', chordType: 'Chord Guitar', mode: 'text', text: '[Chorus]\nF        C/E       Dm        Am\n原来你是我最想留住的幸运', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '12', title: 'Yellow', artist: 'Coldplay', key: 'B', transpose: 2, gender: 'ศิลปินชาย', category: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: '[Verse]\nB              F#\nLook at the stars, look how they shine for you', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '13', title: 'ถ้าเราเจอกันอีก', artist: 'Tilly Birds', key: 'G', transpose: 1, gender: 'ศิลปินชาย', category: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: '[Chorus]\nG   Bm   Em   C   D', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '14', title: 'Love Story', artist: 'Taylor Swift', key: 'D', transpose: 3, gender: 'ศิลปินหญิง', category: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: '[Chorus]\nD         A          Bm       G\nRomeo, take me somewhere we can be alone', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '15', title: '告白气球', artist: 'Jay Chou', key: 'B', transpose: 1, gender: 'ศิลปินชาย', category: 'เพลงจีน', chordType: 'Piano Sheet', mode: 'text', text: '[Chorus]\nB   F#   G#m   D#m   E   B   C#m   F#', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '16', title: 'พิง', artist: 'NONT TANONT', key: 'E', transpose: 2, gender: 'ศิลปินชาย', category: 'เพลงไทย', chordType: 'Piano Sheet', mode: 'text', text: '[Verse]\nE   B/D#   C#m   A', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '17', title: 'Thinking Out Loud', artist: 'Ed Sheeran', key: 'D', transpose: 1, gender: 'ศิลปินชาย', category: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: '[Verse]\nD   D/F#   G   A', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '18', title: 'วาดไว้', artist: 'Bowkylion', key: 'C', transpose: 1, gender: 'ศิลปินหญิง', category: 'เพลงไทย', chordType: 'Piano Sheet', mode: 'text', text: '[Chorus]\nC   Em   F   G', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '19', title: '体面', artist: 'Kelly Yu', key: 'Dm', transpose: 4, gender: 'ศิลปินหญิง', category: 'เพลงจีน', chordType: 'Piano Sheet', mode: 'text', text: '[Chorus]\nDm   Bb   F   C', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '20', title: 'ลืมไปแล้วว่าลืมยังไง', artist: 'Jeff Satur', key: 'Em', transpose: 2, gender: 'ศิลปินชาย', category: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: '[Chorus]\nEm   C   G   D', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '21', title: 'Fly Me to the Moon', artist: 'Frank Sinatra', key: 'Am', transpose: 1, gender: 'ศิลปินชาย', category: 'เพลงสากล', chordType: 'Piano Sheet', mode: 'text', text: '[Verse]\nAm   Dm   G   C   F   Dm   E   Am', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '22', title: 'ซ่อนกลิ่น', artist: 'Palmy', key: 'G', transpose: 1, gender: 'ศิลปินหญิง', category: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: '[Verse]\nG   Bm   C   D', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '23', title: '泡沫', artist: 'G.E.M.', key: 'Em', transpose: 3, gender: 'ศิลปินหญิง', category: 'เพลงจีน', chordType: 'Piano Sheet', mode: 'text', text: '[Chorus]\nEm   C   G   D', images: [], align: 'left', mono: true, bold: false, fontSize: 16 },
-      { id: '24', title: 'Can\'t Help Falling in Love', artist: 'Elvis Presley', key: 'C', transpose: 1, gender: 'ศิลปินชาย', category: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: '[Verse]\nC   Em   Am   F   C   G', images: [], align: 'left', mono: true, bold: false, fontSize: 16 }
+    const STORAGE_KEY = 'nana_play_music_songs';
+    const MUSICAL_KEYS = [
+      'C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B',
+      'Cm', 'C#m', 'Dm', 'D#m', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'A#m', 'Bbm', 'Bm'
     ];
 
-    // ==================== APP STATE ====================
-    let songs = [];
-    let currentPage = 1;
-    let pageSize = 20;
-    let searchQuery = '';
-    let filterGender = 'all';
-    let filterCategory = 'all';
-    let filterChordType = 'all';
+    const SAMPLE_SONGS = [
+      { id: '1', title: 'ความลับ', artist: 'Pause', key: 'G', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: '[Intro] | G | Em | C | D |\n\nG          Em\nก็พอจะรู้ว่าเธอนั้นคิดอะไร\nC          D\nแต่เธอก็คงไม่เคยจะพูดมันออกมา', fontSize: 16, align: 'left', images: [] },
+      { id: '2', title: 'ที่ว่าง', artist: 'Pause', key: 'C', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'C       Am\nเธอเคยรู้บ้างไหม\nF       G\nมีใครคนหนึ่งแอบมองเธออยู่', fontSize: 16, align: 'left', images: [] },
+      { id: '3', title: 'ทุกอย่าง', artist: 'Scrubb', key: 'E', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'E            C#m\nเก็บทุกอย่างไว้ในใจ\nA            B\nรอวันที่เธอจะหันมามอง', fontSize: 16, align: 'left', images: [] },
+      { id: '4', title: 'เข้ากันดี', artist: 'Scrubb', key: 'D', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'D       Bm\nไม่ต้องเหมือนใคร\nG       A\nแค่เราเข้ากันได้ดีก็พอ', fontSize: 16, align: 'left', images: [] },
+      { id: '5', title: 'Perfect', artist: 'Ed Sheeran', key: 'G', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: 'G          Em\nI found a love for me\nC                       D\nDarling just dive right in', fontSize: 16, align: 'left', images: [] },
+      { id: '6', title: 'Someone Like You', artist: 'Adele', key: 'A', transpose: '1', artistType: 'ศิลปินหญิง', songType: 'เพลงสากล', chordType: 'Piano Sheet', mode: 'text', text: 'A             E/G#\nI heard that you\'re settled down\nF#m           D\nThat you found a girl and you\'re married now', fontSize: 16, align: 'left', images: [] },
+      { id: '7', title: '月亮代表我的心 (พระจันทร์แทนใจ)', artist: 'Teresa Teng', key: 'C', transpose: '1', artistType: 'ศิลปินหญิง', songType: 'เพลงจีน', chordType: 'Piano Sheet', mode: 'text', text: 'C          Em\n你问我爱你有多深\nF          G\n我爱你有几分', fontSize: 16, align: 'left', images: [] },
+      { id: '8', title: '晴天 (Sunny Day)', artist: 'Jay Chou', key: 'G', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงจีน', chordType: 'Chord Guitar', mode: 'text', text: 'Em     C       G       D\n故事的小黄花 从出生那年就飘着', fontSize: 16, align: 'left', images: [] },
+      { id: '9', title: 'หยุด', artist: 'Groove Riders', key: 'D', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'Dmaj7        Bm7\nหยุด หยุดชีวิต\nEm7          A7\nหยุดกับคนนี้ แม้ว่าใครจะดีสักแค่ไหน', fontSize: 16, align: 'left', images: [] },
+      { id: '10', title: 'ฮอร์โมน', artist: 'Groove Riders', key: 'A', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'A       F#m       D       E\nในคืนที่ฉันได้เจอกับเธอ', fontSize: 16, align: 'left', images: [] },
+      { id: '11', title: 'ไม่เป็นไร', artist: 'Lipta', key: 'F', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Piano Sheet', mode: 'text', text: 'F    Dm    Bb    C\nไม่เป็นไร ถ้าเธอจะไป', fontSize: 16, align: 'left', images: [] },
+      { id: '12', title: 'พิง', artist: 'Nont Tanont', key: 'C', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Piano Sheet', mode: 'text', text: 'C      G/B     Am      F\nอยู่ตรงนี้เสมอให้เธอได้พิง', fontSize: 16, align: 'left', images: [] },
+      { id: '13', title: 'โต๊ะริม', artist: 'Nont Tanont', key: 'Eb', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'Eb     Cm     Fm     Bb\nมองเธอนั่งอยู่ที่โต๊ะริม', fontSize: 16, align: 'left', images: [] },
+      { id: '14', title: 'รักติดไซเรน', artist: 'Ice Paris & Pearwah', key: 'G', transpose: '1', artistType: 'ศิลปินหญิง', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'G     Bm     Em     C\nรักเธอแค่ไหน ใจก็รู้ดี', fontSize: 16, align: 'left', images: [] },
+      { id: '15', title: 'ถ้าเธอรักฉันจริง', artist: 'Three Man Down', key: 'D', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'D     Bm     G     A\nถ้าเธอรักฉันจริง เธอจะไม่ทิ้งกันไป', fontSize: 16, align: 'left', images: [] },
+      { id: '16', title: 'ฝนตกไหม', artist: 'Three Man Down', key: 'E', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'E     C#m     A     B\nที่ตรงนั้นฝนตกไหม สบายดีไหม', fontSize: 16, align: 'left', images: [] },
+      { id: '17', title: 'Shape of You', artist: 'Ed Sheeran', key: 'C#m', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: 'C#m   F#m   A   B\nThe club isn\'t the best place to find a lover', fontSize: 16, align: 'left', images: [] },
+      { id: '18', title: 'All of Me', artist: 'John Legend', key: 'Ab', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงสากล', chordType: 'Piano Sheet', mode: 'text', text: 'Fm    Db    Ab    Eb\nWhat would I do without your smart mouth', fontSize: 16, align: 'left', images: [] },
+      { id: '19', title: 'Lover', artist: 'Taylor Swift', key: 'G', transpose: '1', artistType: 'ศิลปินหญิง', songType: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: 'G       D       C\nWe could leave the Christmas lights up \'til January', fontSize: 16, align: 'left', images: [] },
+      { id: '20', title: 'Love Story', artist: 'Taylor Swift', key: 'D', transpose: '1', artistType: 'ศิลปินหญิง', songType: 'เพลงสากล', chordType: 'Chord Guitar', mode: 'text', text: 'D       Bm       G       A\nWe were both young when I first saw you', fontSize: 16, align: 'left', images: [] },
+      { id: '21', title: '告白气球 (Love Confession)', artist: 'Jay Chou', key: 'B', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงจีน', chordType: 'Piano Sheet', mode: 'text', text: 'B    F#    G#m    E\n塞纳河畔 左岸的咖啡', fontSize: 16, align: 'left', images: [] },
+      { id: '22', title: '小幸运 (A Little Happiness)', artist: 'Hebe Tien', key: 'F', transpose: '1', artistType: 'ศิลปินหญิง', songType: 'เพลงจีน', chordType: 'Piano Sheet', mode: 'text', text: 'F    Dm    Bb    C\n我听见雨滴落在青青草地', fontSize: 16, align: 'left', images: [] },
+      { id: '23', title: 'เธอหมุนรอบฉัน ฉันหมุนรอบเธอ', artist: 'Scrubb', key: 'C', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'C     Am     F     G\nเธอหมุนรอบฉัน ฉันหมุนรอบเธอ', fontSize: 16, align: 'left', images: [] },
+      { id: '24', title: 'ดาว', artist: 'Pause', key: 'A', transpose: '1', artistType: 'ศิลปินชาย', songType: 'เพลงไทย', chordType: 'Chord Guitar', mode: 'text', text: 'A     F#m     D     E\nอยากจะขอเป็นดาวดวงหนึ่งบนฟ้า', fontSize: 16, align: 'left', images: [] }
+    ];
 
-    // Form state
-    let editingSongId = null;
-    let formGender = '';
-    let formCategory = '';
-    let formChordType = '';
-    let formUploadTab = 'image';
-    let formImages = []; // Array of dataURLs
+    let songs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || SAMPLE_SONGS;
+    let filteredSongs = [...songs];
+    let currentPage = 1;
+    let perPage = 20;
+    let currentSong = null;
+    let currentMode = 'text';
     let editorFontSize = 15;
     let editorAlign = 'left';
-    let editorMono = true;
-    let editorBold = false;
-
-    // View state
-    let currentViewedSongId = null;
+    let uploadedImages = [];
     let viewFontSize = 16;
 
-    // ==================== INIT ====================
-    window.addEventListener('DOMContentLoaded', () => {
-      // Populate Transpose Dropdown (1 - 12)
-      const transposeSelect = document.getElementById('input-transpose');
-      for (let i = 1; i <= 12; i++) {
-        const opt = document.createElement('option');
-        opt.value = i;
-        opt.textContent = i;
-        transposeSelect.appendChild(opt);
-      }
+    function initDropdowns() {
+      const keySelect = document.getElementById('keyInput');
+      keySelect.innerHTML = '<option value="">เลือกคีย์...</option>' +
+        MUSICAL_KEYS.map(k => `<option value="${k}">${k}</option>`).join('');
 
-      // Load songs from localStorage or seed
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          songs = JSON.parse(saved);
-        } catch (e) {
-          songs = [...DEFAULT_SONGS];
-        }
-      } else {
-        songs = [...DEFAULT_SONGS];
-        persistSongs();
-      }
-
-      // Setup drag & drop
-      const dropzone = document.getElementById('dropzone');
-      ['dragenter', 'dragover'].forEach(evt => {
-        dropzone.addEventListener(evt, e => {
-          e.preventDefault();
-          dropzone.classList.add('border-amber-500', 'bg-amber-50');
-        });
-      });
-      ['dragleave', 'drop'].forEach(evt => {
-        dropzone.addEventListener(evt, e => {
-          e.preventDefault();
-          dropzone.classList.remove('border-amber-500', 'bg-amber-50');
-        });
-      });
-      dropzone.addEventListener('drop', e => {
-        handleImageFiles(e.dataTransfer.files);
-      });
-
-      renderSongList();
-      switchUploadTab('image');
-      updateSegmentUI();
-    });
-
-    function persistSongs() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
-      } catch (e) {
-        showToast('พื้นที่จัดเก็บเต็ม อาจบันทึกรูปขนาดใหญ่ไม่ได้', 'error');
-      }
+      const transposeSelect = document.getElementById('transposeInput');
+      transposeSelect.innerHTML = Array.from({ length: 12 }, (_, i) => i + 1)
+        .map(n => `<option value="${n}">${n}</option>`).join('');
     }
 
-    // ==================== NAVIGATION ====================
-    function navigateTo(page) {
-      document.getElementById('page-list').classList.add('hidden');
-      document.getElementById('page-upload').classList.add('hidden');
-      document.getElementById('page-view').classList.add('hidden');
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+    }
 
-      document.getElementById(`page-${page}`).classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function showPage(page) {
+      document.getElementById('listPage').classList.add('hidden');
+      document.getElementById('uploadPage').classList.add('hidden');
+      document.getElementById('viewPage').classList.add('hidden');
 
       if (page === 'list') {
-        renderSongList();
+        document.getElementById('listPage').classList.remove('hidden');
+        applyFilters(false);
+      } else if (page === 'upload') {
+        document.getElementById('uploadPage').classList.remove('hidden');
+      } else if (page === 'view') {
+        document.getElementById('viewPage').classList.remove('hidden');
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== LIST, FILTER & PAGINATION ====================
-    function getFilteredSongs() {
-      return songs.filter(song => {
-        const q = searchQuery.trim().toLowerCase();
-        const matchSearch = !q || song.title.toLowerCase().includes(q) || song.artist.toLowerCase().includes(q);
-        const matchGender = filterGender === 'all' || song.gender === filterGender;
-        const matchCategory = filterCategory === 'all' || song.category === filterCategory;
-        const matchChord = filterChordType === 'all' || song.chordType === filterChordType;
-        return matchSearch && matchGender && matchCategory && matchChord;
+    function applyFilters(resetPage = true) {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const artistType = document.getElementById('filterArtistType').value;
+      const songType = document.getElementById('filterSongType').value;
+      const chordType = document.getElementById('filterChordType').value;
+
+      filteredSongs = songs.filter(s => {
+        const matchQ = !q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q);
+        const matchArtist = !artistType || s.artistType === artistType;
+        const matchSong = !songType || s.songType === songType;
+        const matchChord = !chordType || s.chordType === chordType;
+        return matchQ && matchArtist && matchSong && matchChord;
       });
+
+      if (resetPage) currentPage = 1;
+      renderList();
     }
 
-    function handleSearch(val) {
-      searchQuery = val;
+    function changePerPage() {
+      perPage = Number(document.getElementById('perPageSelect').value);
       currentPage = 1;
-      document.getElementById('clear-search-btn').classList.toggle('hidden', !val);
-      renderSongList();
+      renderList();
     }
 
-    function clearSearch() {
-      document.getElementById('search-input').value = '';
-      handleSearch('');
-    }
+    function renderList() {
+      const listEl = document.getElementById('songList');
+      const countEl = document.getElementById('resultCount');
+      const pagEl = document.getElementById('pagination');
 
-    function handleFilterChange() {
-      filterGender = document.getElementById('filter-gender').value;
-      filterCategory = document.getElementById('filter-category').value;
-      filterChordType = document.getElementById('filter-chordType').value;
-      currentPage = 1;
-      renderSongList();
-    }
+      const total = filteredSongs.length;
+      const totalPages = Math.max(1, Math.ceil(total / perPage));
+      if (currentPage > totalPages) currentPage = totalPages;
 
-    function resetFilters() {
-      searchQuery = '';
-      document.getElementById('search-input').value = '';
-      document.getElementById('clear-search-btn').classList.add('hidden');
-      document.getElementById('filter-gender').value = 'all';
-      document.getElementById('filter-category').value = 'all';
-      document.getElementById('filter-chordType').value = 'all';
-      filterGender = 'all';
-      filterCategory = 'all';
-      filterChordType = 'all';
-      currentPage = 1;
-      renderSongList();
-    }
+      const start = (currentPage - 1) * perPage;
+      const pageItems = filteredSongs.slice(start, start + perPage);
 
-    function handlePageSizeChange(val) {
-      pageSize = parseInt(val, 10);
-      currentPage = 1;
-      renderSongList();
+      countEl.textContent = `พบทั้งหมด ${total} เพลง`;
+
+      if (pageItems.length === 0) {
+        listEl.innerHTML = `<div class="bg-[#111c32] border border-slate-800 rounded-2xl p-10 text-center text-slate-400">ไม่พบเพลงที่ตรงกับเงื่อนไขการค้นหา</div>`;
+        pagEl.innerHTML = '';
+        return;
+      }
+
+      listEl.innerHTML = pageItems.map(s => `
+        <div class="bg-[#111c32] hover:bg-[#16233d] border border-slate-800 rounded-xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 transition">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-semibold text-white truncate">${escapeHtml(s.title)}</h3>
+              <span class="text-xs px-2 py-0.5 rounded-full ${s.chordType === 'Piano Sheet' ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">${s.chordType}</span>
+            </div>
+            <p class="text-sm text-slate-400 mt-0.5">${escapeHtml(s.artist)} • Key: ${s.key} • ${s.songType}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openSongInNewWindow('${s.id}')" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#0b1220] text-xs font-semibold transition">ดูคอร์ด</button>
+            <button onclick="openEditPage('${s.id}')" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">แก้ไข</button>
+          </div>
+        </div>
+      `).join('');
+
+      pagEl.innerHTML = '';
+      if (totalPages > 1) {
+        for (let i = 1; i <= totalPages; i++) {
+          pagEl.innerHTML += `<button onclick="goToPage(${i})" class="w-9 h-9 rounded-lg text-sm font-medium transition ${i === currentPage ? 'bg-amber-500 text-[#0b1220]' : 'bg-[#111c32] border border-slate-700 text-slate-300 hover:bg-slate-800'}">${i}</button>`;
+        }
+      }
     }
 
     function goToPage(p) {
       currentPage = p;
-      renderSongList();
+      renderList();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderSongList() {
-      const filtered = getFilteredSongs();
-      const total = filtered.length;
-      document.getElementById('total-count').textContent = total;
-
-      const listBody = document.getElementById('song-list-body');
-      const emptyState = document.getElementById('empty-state');
-
-      if (total === 0) {
-        listBody.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        document.getElementById('pagination-info').textContent = '0 รายการ';
-        document.getElementById('pagination-controls').innerHTML = '';
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-      const totalPages = Math.ceil(total / pageSize);
-      if (currentPage > totalPages) currentPage = totalPages;
-
-      const start = (currentPage - 1) * pageSize;
-      const end = Math.min(start + pageSize, total);
-      const pageItems = filtered.slice(start, end);
-
-      listBody.innerHTML = pageItems.map(song => {
-        const isGuitar = song.chordType === 'Chord Guitar';
-        const badgeClass = isGuitar
-          ? 'bg-amber-100 text-amber-800 border-amber-200'
-          : 'bg-indigo-100 text-indigo-800 border-indigo-200';
-
-        return `
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 px-5 sm:px-6 py-4 items-center hover:bg-amber-50/40 transition">
-            <!-- Title & Artist -->
-            <div class="md:col-span-4">
-              <div class="font-semibold text-navy-900 text-base leading-snug">${escapeHtml(song.title)}</div>
-              <div class="text-sm text-slate-500 mt-0.5">${escapeHtml(song.artist)}</div>
-            </div>
-
-            <!-- Chord Type Badge -->
-            <div class="md:col-span-2 flex items-center gap-2">
-              <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeClass}">
-                ${escapeHtml(song.chordType)}
-              </span>
-            </div>
-
-            <!-- Key & Transpose -->
-            <div class="md:col-span-2 text-sm">
-              <span class="inline-flex items-center gap-1 font-mono font-semibold text-navy-900 bg-slate-100 px-2 py-0.5 rounded-md">
-                Key ${escapeHtml(song.key)}
-              </span>
-              <span class="text-xs text-slate-400 ml-1">T:${song.transpose}</span>
-            </div>
-
-            <!-- Category & Gender -->
-            <div class="md:col-span-2 flex flex-wrap gap-1.5 text-xs text-slate-600">
-              <span class="px-2 py-0.5 rounded-md bg-slate-100">${escapeHtml(song.category)}</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-100">${escapeHtml(song.gender)}</span>
-            </div>
-
-            <!-- Actions -->
-            <div class="md:col-span-2 flex items-center md:justify-end gap-2 pt-2 md:pt-0 border-t md:border-0 border-slate-100">
-              <button onclick="openSongView('${song.id}')" class="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold transition">
-                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                ดูคอร์ด
-              </button>
-              <button onclick="openEditPage('${song.id}')" class="flex-1 md:flex-none inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
-                แก้ไข
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('pagination-info').textContent = `${start + 1}–${end} จาก ${total}`;
-
-      // Pagination buttons
-      let controlsHtml = '';
-      controlsHtml += `<button ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium disabled:opacity-40 hover:bg-slate-50 transition">ก่อนหน้า</button>`;
-      for (let p = 1; p <= totalPages; p++) {
-        const active = p === currentPage ? 'bg-navy-900 text-white border-navy-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
-        controlsHtml += `<button onclick="goToPage(${p})" class="w-8 h-8 rounded-lg border text-xs font-semibold transition ${active}">${p}</button>`;
-      }
-      controlsHtml += `<button ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium disabled:opacity-40 hover:bg-slate-50 transition">ถัดไป</button>`;
-      document.getElementById('pagination-controls').innerHTML = controlsHtml;
+    function openSongInNewWindow(id) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('song', id);
+      window.open(url.toString(), '_blank');
     }
 
-    // ==================== UPLOAD / EDIT FORM ====================
-    function openCreatePage() {
-      editingSongId = null;
-      document.getElementById('form-title').textContent = 'Upload คอร์ดเพลงใหม่';
-      document.getElementById('form-mode-badge').textContent = 'เพิ่มเพลงใหม่';
-      document.getElementById('form-error-box').classList.add('hidden');
+    function openViewPage(id) {
+      const song = songs.find(s => s.id === id);
+      if (!song) {
+        showPage('list');
+        return;
+      }
+      currentSong = song;
+      document.getElementById('viewTitle').textContent = song.title;
+      document.getElementById('viewArtist').textContent = song.artist;
+      document.getElementById('viewMeta').innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200">Key: ${song.key}</span>
+        <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200">Transpose: ${song.transpose}</span>
+        <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200">${song.artistType}</span>
+        <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-200">${song.songType}</span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300">${song.chordType}</span>
+      `;
 
-      document.getElementById('input-title').value = '';
-      document.getElementById('input-artist').value = '';
-      document.getElementById('input-key').value = '';
-      document.getElementById('input-transpose').value = '';
-      formGender = '';
-      formCategory = '';
-      formChordType = '';
-      formImages = [];
-      document.getElementById('input-chord-text').value = '';
+      const textEl = document.getElementById('viewChordText');
+      const imgEl = document.getElementById('viewImages');
+      const fontCtrl = document.getElementById('viewFontControls');
 
+      if (song.mode === 'image' && song.images && song.images.length > 0) {
+        fontCtrl.classList.add('hidden');
+        textEl.classList.add('hidden');
+        imgEl.classList.remove('hidden');
+        imgEl.innerHTML = song.images.map(src => `<img src="${src}" class="w-full rounded-xl border border-slate-700" alt="Chord sheet" />`).join('');
+      } else {
+        fontCtrl.classList.remove('hidden');
+        textEl.classList.remove('hidden');
+        imgEl.classList.add('hidden');
+        viewFontSize = song.fontSize || 16;
+        textEl.style.fontSize = `${viewFontSize}px`;
+        textEl.style.textAlign = song.align || 'left';
+        textEl.textContent = song.text || 'ไม่มีเนื้อคอร์ด';
+        document.getElementById('viewFontSizeLabel').textContent = `${viewFontSize}px`;
+      }
+      showPage('view');
+    }
+
+    function adjustViewFont(delta) {
+      viewFontSize = Math.min(32, Math.max(12, viewFontSize + delta));
+      document.getElementById('viewChordText').style.fontSize = `${viewFontSize}px`;
+      document.getElementById('viewFontSizeLabel').textContent = `${viewFontSize}px`;
+    }
+
+    function openUploadPage() {
+      document.getElementById('songForm').reset();
+      document.getElementById('editSongId').value = '';
+      document.getElementById('uploadTitle').textContent = 'Upload เพลงใหม่';
+      uploadedImages = [];
       editorFontSize = 15;
       editorAlign = 'left';
-      editorMono = true;
-      editorBold = false;
-      applyEditorStyles();
-      updateSegmentUI();
+      document.getElementById('chordTextInput').style.fontSize = '15px';
+      document.getElementById('chordTextInput').style.textAlign = 'left';
+      document.getElementById('editorFontSizeLabel').textContent = '15px';
       renderImagePreviews();
-      switchUploadTab('image');
-      navigateTo('upload');
+      setContentMode('text');
+      showPage('upload');
     }
 
     function openEditPage(id) {
       const song = songs.find(s => s.id === id);
       if (!song) return;
-
-      editingSongId = id;
-      document.getElementById('form-title').textContent = 'แก้ไขข้อมูลคอร์ดเพลง';
-      document.getElementById('form-mode-badge').textContent = 'โหมดแก้ไข';
-      document.getElementById('form-error-box').classList.add('hidden');
-
-      document.getElementById('input-title').value = song.title;
-      document.getElementById('input-artist').value = song.artist;
-      document.getElementById('input-key').value = song.key;
-      document.getElementById('input-transpose').value = song.transpose;
-      formGender = song.gender;
-      formCategory = song.category;
-      formChordType = song.chordType;
-      formImages = Array.isArray(song.images) ? [...song.images] : [];
-      document.getElementById('input-chord-text').value = song.text || '';
-
+      document.getElementById('editSongId').value = song.id;
+      document.getElementById('uploadTitle').textContent = 'แก้ไขข้อมูลเพลง';
+      document.getElementById('titleInput').value = song.title;
+      document.getElementById('artistInput').value = song.artist;
+      document.getElementById('keyInput').value = song.key;
+      document.getElementById('transposeInput').value = song.transpose;
+      document.getElementById('artistTypeInput').value = song.artistType;
+      document.getElementById('songTypeInput').value = song.songType;
+      document.getElementById('chordTypeInput').value = song.chordType;
+      document.getElementById('chordTextInput').value = song.text || '';
       editorFontSize = song.fontSize || 15;
       editorAlign = song.align || 'left';
-      editorMono = song.mono !== false;
-      editorBold = !!song.bold;
-      applyEditorStyles();
-      updateSegmentUI();
+      document.getElementById('chordTextInput').style.fontSize = `${editorFontSize}px`;
+      document.getElementById('chordTextInput').style.textAlign = editorAlign;
+      document.getElementById('editorFontSizeLabel').textContent = `${editorFontSize}px`;
+      uploadedImages = song.images ? [...song.images] : [];
       renderImagePreviews();
-      switchUploadTab(song.mode === 'image' ? 'image' : 'text');
-      navigateTo('upload');
+      setContentMode(song.mode || 'text');
+      showPage('upload');
     }
 
-    function selectSegment(group, value) {
-      if (group === 'gender') formGender = value;
-      if (group === 'category') formCategory = value;
-      if (group === 'chordType') formChordType = value;
-      updateSegmentUI();
+    function openEditFromView() {
+      if (currentSong) openEditPage(currentSong.id);
     }
 
-    function updateSegmentUI() {
-      const map = { gender: formGender, category: formCategory, chordType: formChordType };
-      Object.keys(map).forEach(group => {
-        const container = document.getElementById(`group-${group}`);
-        container.querySelectorAll('.seg-btn').forEach(btn => {
-          const isActive = btn.dataset.value === map[group];
-          btn.className = isActive
-            ? 'seg-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition bg-navy-900 text-amber-400 border-navy-900 shadow-sm'
-            : 'seg-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-medium transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-white';
-        });
-      });
+    function setContentMode(mode) {
+      currentMode = mode;
+      const textBtn = document.getElementById('modeTextBtn');
+      const imgBtn = document.getElementById('modeImageBtn');
+      const textArea = document.getElementById('textModeArea');
+      const imgArea = document.getElementById('imageModeArea');
+
+      if (mode === 'text') {
+        textBtn.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-amber-500 text-[#0b1220]';
+        imgBtn.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+        textArea.classList.remove('hidden');
+        imgArea.classList.add('hidden');
+      } else {
+        imgBtn.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-amber-500 text-[#0b1220]';
+        textBtn.className = 'px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700';
+        imgArea.classList.remove('hidden');
+        textArea.classList.add('hidden');
+      }
     }
 
-    function switchUploadTab(tab) {
-      formUploadTab = tab;
-      const isImg = tab === 'image';
-      document.getElementById('tab-panel-image').classList.toggle('hidden', !isImg);
-      document.getElementById('tab-panel-text').classList.toggle('hidden', isImg);
-
-      document.getElementById('tab-btn-image').className = isImg
-        ? 'px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-white text-navy-900 shadow-sm'
-        : 'px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-500 hover:text-navy-900';
-
-      document.getElementById('tab-btn-text').className = !isImg
-        ? 'px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-2 bg-white text-navy-900 shadow-sm'
-        : 'px-4 py-2 rounded-lg text-sm font-medium transition flex items-center gap-2 text-slate-500 hover:text-navy-900';
+    function adjustEditorFont(delta) {
+      editorFontSize = Math.min(30, Math.max(12, editorFontSize + delta));
+      document.getElementById('chordTextInput').style.fontSize = `${editorFontSize}px`;
+      document.getElementById('editorFontSizeLabel').textContent = `${editorFontSize}px`;
     }
 
-    function handleImageFiles(fileList) {
-      const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
-      if (!files.length) return;
+    function setEditorAlign(align) {
+      editorAlign = align;
+      document.getElementById('chordTextInput').style.textAlign = align;
+    }
 
-      const remaining = 10 - formImages.length;
+    function handleImageUpload(event) {
+      const files = Array.from(event.target.files);
+      const remaining = 10 - uploadedImages.length;
       if (remaining <= 0) {
-        showToast('อัปโหลดได้สูงสุดไม่เกิน 10 รูปต่อเพลง', 'error');
+        alert('อัปโหลดได้ไม่เกิน 10 รูปต่อเพลงครับ');
         return;
       }
-
-      const toAdd = files.slice(0, remaining);
-      if (files.length > remaining) {
-        showToast(`เพิ่มได้อีก ${remaining} รูปเท่านั้น (จำกัด 10 รูป/เพลง)`, 'info');
-      }
-
-      toAdd.forEach(file => {
+      files.slice(0, remaining).forEach(file => {
         const reader = new FileReader();
         reader.onload = e => {
-          formImages.push(e.target.result);
+          uploadedImages.push(e.target.result);
           renderImagePreviews();
         };
         reader.readAsDataURL(file);
       });
-
-      document.getElementById('image-file-input').value = '';
-    }
-
-    function removeImage(index) {
-      formImages.splice(index, 1);
-      renderImagePreviews();
+      event.target.value = '';
     }
 
     function renderImagePreviews() {
-      document.getElementById('image-count-text').textContent = `${formImages.length}/10`;
-      const grid = document.getElementById('image-preview-grid');
-      grid.innerHTML = formImages.map((src, idx) => `
-        <div class="relative group aspect-[3/4] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
-          <img src="${src}" class="w-full h-full object-cover" alt="Chord image ${idx + 1}" />
-          <button type="button" onclick="removeImage(${idx})" class="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-red-600 text-white flex items-center justify-center shadow hover:bg-red-700 transition" title="ลบรูป">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-          <span class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-black/60 text-white text-[10px] font-semibold">หน้า ${idx + 1}</span>
+      const grid = document.getElementById('imagePreviewGrid');
+      grid.innerHTML = uploadedImages.map((src, i) => `
+        <div class="relative group">
+          <img src="${src}" class="w-full h-24 object-cover rounded-lg border border-slate-700" />
+          <button type="button" onclick="removeImage(${i})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold">×</button>
         </div>
       `).join('');
     }
 
-    // Editor toolbar helpers
-    function applyEditorStyles() {
-      const ta = document.getElementById('input-chord-text');
-      ta.style.fontSize = `${editorFontSize}px`;
-      ta.style.textAlign = editorAlign;
-      ta.style.fontWeight = editorBold ? '700' : '400';
-      ta.classList.toggle('font-mono', editorMono);
-      ta.classList.toggle('font-sans', !editorMono);
-      document.getElementById('editor-font-label').textContent = `${editorFontSize}px`;
-      document.getElementById('tool-mono').className = editorMono
-        ? 'px-2.5 py-1.5 rounded-lg bg-navy-900 text-white border border-navy-900 text-xs font-mono font-medium transition'
-        : 'px-2.5 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-mono font-medium transition';
-      document.getElementById('tool-bold').className = editorBold
-        ? 'px-2.5 py-1.5 rounded-lg bg-navy-900 text-white border border-navy-900 text-xs font-bold transition'
-        : 'px-2.5 py-1.5 rounded-lg bg-white text-slate-700 border border-slate-200 text-xs font-bold transition';
+    function removeImage(index) {
+      uploadedImages.splice(index, 1);
+      renderImagePreviews();
     }
 
-    function toggleEditorAlign(align) {
-      editorAlign = align;
-      applyEditorStyles();
-    }
-    function toggleEditorMono() {
-      editorMono = !editorMono;
-      applyEditorStyles();
-    }
-    function toggleEditorBold() {
-      editorBold = !editorBold;
-      applyEditorStyles();
-    }
-    function adjustEditorFont(delta) {
-      editorFontSize = Math.min(28, Math.max(12, editorFontSize + delta));
-      applyEditorStyles();
-    }
-    function insertSectionTag(tag) {
-      const ta = document.getElementById('input-chord-text');
-      const pos = ta.selectionStart;
-      const before = ta.value.substring(0, pos);
-      const after = ta.value.substring(pos);
-      const prefix = before && !before.endsWith('\n') ? '\n\n' : '';
-      ta.value = before + prefix + tag + '\n' + after;
-      ta.focus();
-    }
-    function cleanExtraSpaces() {
-      const ta = document.getElementById('input-chord-text');
-      ta.value = ta.value.replace(/\n{3,}/g, '\n\n').trim();
-      showToast('จัดเรียงบรรทัดเรียบร้อยแล้ว', 'success');
-    }
-
-    function handleSaveSong(e) {
-      e.preventDefault();
-      const title = document.getElementById('input-title').value.trim();
-      const artist = document.getElementById('input-artist').value.trim();
-      const key = document.getElementById('input-key').value;
-      const transpose = document.getElementById('input-transpose').value;
-      const text = document.getElementById('input-chord-text').value;
-
-      const missing = [];
-      if (!title) missing.push('ชื่อเพลง');
-      if (!artist) missing.push('ชื่อศิลปิน');
-      if (!key) missing.push('คีย์เพลง');
-      if (!transpose) missing.push('Transpose Key');
-      if (!formGender) missing.push('ประเภทศิลปิน');
-      if (!formCategory) missing.push('ประเภทเพลง');
-      if (!formChordType) missing.push('ประเภทคอร์ด/โน้ต');
-
-      const errorBox = document.getElementById('form-error-box');
-      if (missing.length > 0) {
-        document.getElementById('form-error-text').textContent = `กรุณากรอกข้อมูลที่จำเป็น: ${missing.join(', ')}`;
-        errorBox.classList.remove('hidden');
-        errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
-      errorBox.classList.add('hidden');
-
+    function saveSong(event) {
+      event.preventDefault();
+      const editId = document.getElementById('editSongId').value;
       const songData = {
-        id: editingSongId || Date.now().toString(),
-        title,
-        artist,
-        key,
-        transpose: parseInt(transpose, 10),
-        gender: formGender,
-        category: formCategory,
-        chordType: formChordType,
-        mode: formUploadTab,
-        images: formImages,
-        text,
-        align: editorAlign,
-        mono: editorMono,
-        bold: editorBold,
+        id: editId || String(Date.now()),
+        title: document.getElementById('titleInput').value.trim(),
+        artist: document.getElementById('artistInput').value.trim(),
+        key: document.getElementById('keyInput').value,
+        transpose: document.getElementById('transposeInput').value,
+        artistType: document.getElementById('artistTypeInput').value,
+        songType: document.getElementById('songTypeInput').value,
+        chordType: document.getElementById('chordTypeInput').value,
+        mode: currentMode,
+        text: document.getElementById('chordTextInput').value,
         fontSize: editorFontSize,
+        align: editorAlign,
+        images: uploadedImages
       };
 
-      if (editingSongId) {
-        songs = songs.filter(s => s.id !== editingSongId);
-        songs.unshift(songData);
-        showToast(`อัปเดตเพลง "${title}" เรียบร้อยแล้ว`, 'success');
+      if (editId) {
+        const idx = songs.findIndex(s => s.id === editId);
+        if (idx !== -1) songs[idx] = songData;
       } else {
+        // บันทึกแล้วไปอยู่บนสุดของหน้ารายการเพลง
         songs.unshift(songData);
-        showToast(`บันทึกเพลง "${title}" เรียบร้อยแล้ว (แสดงอยู่บนสุด)`, 'success');
       }
 
-      persistSongs();
-      currentPage = 1;
-      navigateTo('list');
+      saveToStorage();
+      showPage('list');
     }
 
-    // ==================== VIEW SONG PAGE ====================
-    function openSongView(id) {
-      currentViewedSongId = id;
-      const song = songs.find(s => s.id === id);
-      if (!song) return;
+    // ==================== Pop-up ลบเพลง ====================
+    function openDeleteModal() {
+      if (!currentSong) return;
+      document.getElementById('deleteSongName').textContent = `"${currentSong.title}"`;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
 
-      viewFontSize = song.fontSize || 16;
+    function cancelDelete() {
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      showPage('list');
+    }
 
-      document.getElementById('view-title').textContent = song.title;
-      document.getElementById('view-artist').textContent = song.artist;
-      document.getElementById('view-key').textContent = song.key;
-      document.getElementById('view-transpose').textContent = song.transpose;
-      document.getElementById('view-gender').textContent = song.gender;
-      document.getElementById('view-category').textContent = song.category;
-
-      const isGuitar = song.chordType === 'Chord Guitar';
-      document.getElementById('view-badges').innerHTML = `
-        <span class="px-3 py-1 rounded-full text-xs font-semibold ${isGuitar ? 'bg-amber-500 text-navy-900' : 'bg-indigo-500 text-white'}">
-          ${escapeHtml(song.chordType)}
-        </span>
-      `;
-
-      const textCtrl = document.getElementById('view-text-controls');
-      const textContent = document.getElementById('view-text-content');
-      const imgContent = document.getElementById('view-image-content');
-
-      if (song.mode === 'image' && song.images && song.images.length > 0) {
-        textCtrl.classList.add('hidden');
-        textContent.classList.add('hidden');
-        imgContent.classList.remove('hidden');
-        imgContent.innerHTML = song.images.map((src, i) => `
-          <div class="space-y-1.5">
-            <div class="text-xs font-medium text-slate-400">รูปที่ ${i + 1} / ${song.images.length} (คลิกเพื่อขยาย)</div>
-            <img src="${src}" onclick="openLightbox('${src}')" class="w-full rounded-xl border border-slate-200 cursor-zoom-in shadow-sm hover:opacity-95 transition" alt="Chord sheet ${i + 1}" />
-          </div>
-        `).join('');
-      } else {
-        imgContent.classList.add('hidden');
-        textCtrl.classList.remove('hidden');
-        textContent.classList.remove('hidden');
-        renderFormattedChordText(song);
+    function confirmDelete() {
+      if (currentSong) {
+        songs = songs.filter(s => s.id !== currentSong.id);
+        saveToStorage();
+        currentSong = null;
       }
-
-      navigateTo('view');
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      showPage('list');
     }
 
-    function renderFormattedChordText(song) {
-      const container = document.getElementById('view-text-content');
-      container.style.fontSize = `${viewFontSize}px`;
-      container.style.textAlign = song.align || 'left';
-      container.style.fontWeight = song.bold ? '700' : '400';
-      container.classList.toggle('font-mono', song.mono !== false);
-      container.classList.toggle('font-sans', song.mono === false);
-      document.getElementById('view-font-label').textContent = `${viewFontSize}px`;
-
-      const raw = escapeHtml(song.text || '(ยังไม่มีเนื้อคอร์ดสำหรับเพลงนี้)');
-      const highlighted = raw.replace(/\[(Intro|Verse|Chorus|Bridge|Outro|Pre-Chorus|Solo)\]/gi, '<span class="chord-section-tag">[$1]</span>');
-      container.innerHTML = highlighted;
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
     }
 
-    function adjustViewFont(delta) {
-      const song = songs.find(s => s.id === currentViewedSongId);
-      if (!song) return;
-      viewFontSize = Math.min(30, Math.max(12, viewFontSize + delta));
-      renderFormattedChordText(song);
-    }
-
-    function editCurrentViewedSong() {
-      if (currentViewedSongId) openEditPage(currentViewedSongId);
-    }
-
-    function openCurrentSongInNewWindow() {
-      const song = songs.find(s => s.id === currentViewedSongId);
-      if (!song) return;
-      const win = window.open('', '_blank', 'width=900,height=800');
-      if (!win) {
-        showToast('เบราว์เซอร์บล็อกหน้าต่างใหม่ สามารถดูคอร์ดในหน้านี้ได้ทันที', 'info');
-        return;
-      }
-      const htmlContent = `
-        <!DOCTYPE html>
-        <html lang="th">
-        <head>
-          <meta charset="UTF-8" />
-          <title>${escapeHtml(song.title)} - ${escapeHtml(song.artist)} | Nana Play Music</title>
-          <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
-          <style>
-            body { font-family: 'Prompt', sans-serif; margin: 0; padding: 32px; background: #fafaf9; color: #0f172a; }
-            .card { max-width: 820px; margin: auto; background: #fff; padding: 32px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,.06); }
-            .meta { color: #64748b; font-size: 14px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; }
-            pre { font-family: 'JetBrains Mono', monospace; white-space: pre-wrap; line-height: 1.8; font-size: ${viewFontSize}px; background: #f8fafc; padding: 20px; border-radius: 12px; }
-            img { max-width: 100%; border-radius: 12px; margin-bottom: 16px; border: 1px solid #e2e8f0; }
-          </style>
-        </head>
-        <body>
-          <div class="card">
-            <h1 style="margin:0 0 4px;">${escapeHtml(song.title)}</h1>
-            <div style="color:#d97706;font-weight:600;margin-bottom:12px;">${escapeHtml(song.artist)}</div>
-            <div class="meta">Key: <strong>${escapeHtml(song.key)}</strong> • Transpose: <strong>${song.transpose}</strong> • ${escapeHtml(song.chordType)} • ${escapeHtml(song.category)} • ${escapeHtml(song.gender)}</div>
-            ${song.mode === 'image' && song.images.length
-              ? song.images.map(s => `<img src="${s}" />`).join('')
-              : `<pre>${escapeHtml(song.text || '')}</pre>`
-            }
-          </div>
-        </body>
-        </html>
-      `;
-      win.document.write(htmlContent);
-      win.document.close();
-    }
-
-    // ==================== LIGHTBOX & TOAST ====================
-    function openLightbox(src) {
-      document.getElementById('lightbox-img').src = src;
-      document.getElementById('lightbox').classList.remove('hidden');
-    }
-    function closeLightbox() {
-      document.getElementById('lightbox').classList.add('hidden');
-    }
-
-    function showToast(message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-navy-900 text-white border-amber-500',
-        error: 'bg-red-600 text-white border-red-400',
-        info: 'bg-slate-800 text-white border-slate-600'
-      };
-      const el = document.createElement('div');
-      el.className = `toast-enter px-4 py-3 rounded-xl border-l-4 shadow-xl text-sm font-medium flex items-center gap-2 ${colors[type] || colors.info}`;
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s';
-        setTimeout(() => el.remove(), 250);
-      }, 3000);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    // Init
+    initDropdowns();
+    const params = new URLSearchParams(window.location.search);
+    const openSongId = params.get('song');
+    if (openSongId) {
+      openViewPage(openSongId);
+    } else {
+      applyFilters(true);
     }
   </script>
 </body>
