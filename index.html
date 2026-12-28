@@ -31,7 +31,7 @@
         </div>
         <div>
           <h1 class="text-base sm:text-lg font-semibold text-slate-900 group-hover:text-blue-600 transition leading-tight">Nana Play Music</h1>
-          <p class="text-[11px] text-slate-500">Cloud Sync • Chord &amp; Piano Sheet</p>
+          <p class="text-[11px] text-slate-500">Cloud Sync • Storage Edition</p>
         </div>
       </button>
       <button onclick="openUploadPage()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition flex items-center gap-1.5 shadow-sm">
@@ -184,13 +184,14 @@
                 class="w-full font-chord bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none leading-relaxed transition"></textarea>
             </div>
 
-            <!-- Image Mode -->
+            <!-- Image Mode (Supabase Storage) -->
             <div id="imageModeArea" class="hidden space-y-3">
               <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-6 cursor-pointer bg-slate-50 hover:bg-blue-50/30 transition">
                 <span class="text-sm text-slate-700 font-medium">กดเพื่อเลือกรูปคอร์ด/โน้ต</span>
-                <span class="text-xs text-slate-400 mt-1">อัปโหลดได้สูงสุด 10 รูปต่อเพลง</span>
+                <span class="text-xs text-slate-400 mt-1">เก็บแยกบน Supabase Storage สูงสุด 10 รูปต่อเพลง</span>
                 <input id="imageInput" type="file" accept="image/*" multiple onchange="handleImageUpload(event)" class="hidden" />
               </label>
+              <div id="uploadProgressText" class="hidden text-xs text-blue-600 font-medium">กำลังอัปโหลดรูปภาพขึ้น Storage...</div>
               <div id="imagePreviewGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
             </div>
           </div>
@@ -253,9 +254,10 @@
   </div>
 
   <script>
-    // ==================== เชื่อมต่อ Supabase ====================
+    // ==================== เชื่อมต่อ Supabase & Storage ====================
     const SUPABASE_URL = 'https://vtxwjsevqsebvjpbkopn.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_6reC0-1Dm0mmZbDQqxc_5g_qeI1IQ1y';
+    const STORAGE_BUCKET = 'chord-images';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const MUSICAL_KEYS = [
@@ -271,7 +273,7 @@
     let currentMode = 'text';
     let editorFontSize = 15;
     let editorAlign = 'left';
-    let uploadedImages = [];
+    let uploadedImages = []; // เก็บเป็น URL จาก Supabase Storage
     let viewFontSize = 16;
 
     function showBanner(msg, type = 'info') {
@@ -299,7 +301,6 @@
         .map(n => `<option value="${n}">${n}</option>`).join('');
     }
 
-    // ดึงข้อมูลเพลงทั้งหมดจาก Supabase (เรียงล่าสุดขึ้นก่อน)
     async function fetchSongs(openIdAfter = null) {
       document.getElementById('resultCount').textContent = 'กำลังโหลดข้อมูลจาก Cloud...';
       hideBanner();
@@ -539,21 +540,46 @@
       document.getElementById('chordTextInput').style.textAlign = align;
     }
 
-    function handleImageUpload(event) {
+    // ==================== อัปโหลดรูปขึ้น Supabase Storage ====================
+    async function handleImageUpload(event) {
       const files = Array.from(event.target.files);
       const remaining = 10 - uploadedImages.length;
       if (remaining <= 0) {
         alert('อัปโหลดได้ไม่เกิน 10 รูปต่อเพลงครับ');
         return;
       }
-      files.slice(0, remaining).forEach(file => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          uploadedImages.push(e.target.result);
-          renderImagePreviews();
-        };
-        reader.readAsDataURL(file);
-      });
+
+      const progressEl = document.getElementById('uploadProgressText');
+      const saveBtn = document.getElementById('saveBtn');
+      progressEl.classList.remove('hidden');
+      saveBtn.disabled = true;
+      hideBanner();
+
+      for (const file of files.slice(0, remaining)) {
+        const ext = file.name.split('.').pop() || 'jpg';
+        const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${ext}`;
+
+        const { error: uploadError } = await supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .upload(fileName, file, { cacheControl: '3600', upsert: false });
+
+        if (uploadError) {
+          showBanner('อัปโหลดรูปไม่สำเร็จ: ' + uploadError.message, 'error');
+          continue;
+        }
+
+        const { data: urlData } = supabaseClient.storage
+          .from(STORAGE_BUCKET)
+          .getPublicUrl(fileName);
+
+        if (urlData && urlData.publicUrl) {
+          uploadedImages.push(urlData.publicUrl);
+        }
+      }
+
+      progressEl.classList.add('hidden');
+      saveBtn.disabled = false;
+      renderImagePreviews();
       event.target.value = '';
     }
 
@@ -567,12 +593,20 @@
       `).join('');
     }
 
-    function removeImage(index) {
+    async function removeImage(index) {
+      const url = uploadedImages[index];
+      // ลบไฟล์จริงออกจาก Supabase Storage ด้วย
+      if (url && url.includes(`/${STORAGE_BUCKET}/`)) {
+        const filePath = url.split(`/${STORAGE_BUCKET}/`)[1];
+        if (filePath) {
+          await supabaseClient.storage.from(STORAGE_BUCKET).remove([filePath]);
+        }
+      }
       uploadedImages.splice(index, 1);
       renderImagePreviews();
     }
 
-    // บันทึกข้อมูล (เพิ่มใหม่ / แก้ไข) ขึ้น Supabase
+    // บันทึกข้อมูลเพลง (เก็บเฉพาะลิงก์รูปลงตาราง songs)
     async function saveSong(event) {
       event.preventDefault();
       const saveBtn = document.getElementById('saveBtn');
@@ -637,6 +671,17 @@
       btn.textContent = 'กำลังลบ...';
 
       if (currentSong) {
+        // ลบไฟล์รูปภาพที่เกี่ยวข้องออกจาก Storage ด้วย เพื่อไม่ให้เปลืองพื้นที่
+        if (Array.isArray(currentSong.images) && currentSong.images.length > 0) {
+          const pathsToDelete = currentSong.images
+            .filter(u => u && u.includes(`/${STORAGE_BUCKET}/`))
+            .map(u => u.split(`/${STORAGE_BUCKET}/`)[1])
+            .filter(Boolean);
+          if (pathsToDelete.length > 0) {
+            await supabaseClient.storage.from(STORAGE_BUCKET).remove(pathsToDelete);
+          }
+        }
+
         const { error } = await supabaseClient.from('songs').delete().eq('id', currentSong.id);
         if (error) {
           showBanner('ลบเพลงไม่สำเร็จ: ' + error.message, 'error');
